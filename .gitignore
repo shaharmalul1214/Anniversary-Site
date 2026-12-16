@@ -1,0 +1,3 @@
+.DS_Store
+# originals dropped into photos/ are converted to the dated copies the site uses
+photos/IMG-*

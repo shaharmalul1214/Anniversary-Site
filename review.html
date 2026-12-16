@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>כל מה שצריך ממך · דף עבודה לאתר</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .rv { padding: max(18px, env(safe-area-inset-top)) 0 130px; }
+    .rv-head { text-align: center; }
+    .rv-head h1 { margin: 4px 0 6px; font-family: var(--f-display); font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.15; color: #fff; }
+    .rv-head p { max-width: 34em; margin: 0 auto 6px; color: var(--muted); }
+    .rv-bar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 10px 0;
+      overflow-x: auto; scrollbar-width: none;
+      background: linear-gradient(180deg, #23071a 75%, rgba(35, 7, 26, 0));
+    }
+    .rv-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); font-size: .9rem; text-decoration: none; white-space: nowrap; }
+    .rv-chip span { margin-inline-start: 4px; color: var(--gold); font-weight: 700; }
+    .rv-bar::-webkit-scrollbar { display: none; }
+    .rv-total { margin-inline-start: auto; padding-inline-start: 6px; color: var(--gold); font-size: .9rem; font-weight: 600; white-space: nowrap; }
+    .rv-sec { margin-top: 26px; scroll-margin-top: 64px; }
+    .rv-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .rv-sec-head h2 { margin: 0; font-family: var(--f-display); font-size: 1.7rem; color: #fff; }
+    .rv-sub { margin: 2px 0 12px; color: var(--muted); font-size: .92rem; }
+    .rv-level { margin: 16px 0 6px; color: var(--gold); font-size: .92rem; font-weight: 700; }
+    .rv-item {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 10px;
+      margin-bottom: 8px; padding: 10px 12px;
+      border-radius: 14px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .06);
+      transition: background .2s, border-color .2s;
+    }
+    .rv-item.yes { border-color: rgba(246, 201, 122, .7); background: rgba(246, 201, 122, .13); }
+    .rv-item.no { border-color: rgba(255, 92, 138, .45); background: rgba(255, 92, 138, .07); }
+    .rv-item.no .rv-text { opacity: .5; text-decoration: line-through; }
+    .rv-text { min-width: 0; font-size: 1.02rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .rv-id { display: inline-block; min-width: 2.3em; margin-inline-end: 4px; color: var(--muted); font-size: .75rem; font-weight: 700; }
+    .rv-ans { display: block; color: var(--muted); font-size: .88rem; }
+    .rv-ph { padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); font-size: .9em; }
+    .rv-btns { display: flex; gap: 6px; }
+    .rv-btn {
+      width: 42px; height: 42px; padding: 0;
+      display: grid; place-items: center;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .06);
+      font-size: 1.2rem;
+      cursor: pointer;
+      filter: grayscale(.7); opacity: .75;
+      transition: background .2s, opacity .2s, filter .2s;
+    }
+    .rv-btn[aria-pressed="true"], .rv-btn.e.has { filter: none; opacity: 1; }
+    .rv-btn.y[aria-pressed="true"] { border-color: transparent; background: linear-gradient(135deg, #ffe7b0, var(--gold-2)); }
+    .rv-btn.n[aria-pressed="true"] { border-color: transparent; background: linear-gradient(135deg, #ff7aa0, var(--rose-3)); }
+    .rv-btn.e.has { background: rgba(255, 255, 255, .2); }
+    .rv-note, .rv-new textarea, .rv-out {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255, 248, 241, .96);
+      color: var(--ink);
+      font: inherit; font-size: 16px; line-height: 1.5;
+    }
+    .rv-note { grid-column: 1 / -1; }
+    .rv-new { display: grid; gap: 6px; margin-top: 12px; color: var(--muted); font-size: .92rem; }
+    .rv-new textarea { resize: vertical; }
+    .rv-out { min-height: 240px; resize: vertical; }
+    .rv-actions {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+      display: flex; justify-content: center; gap: 10px;
+      padding: 16px 16px max(14px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(28, 6, 19, 0), #1c0613 42%);
+    }
+    .rv-toast {
+      position: fixed; left: 50%; bottom: 90px; z-index: 7;
+      transform: translateX(-50%);
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #fff3e8; color: var(--ink);
+      font-weight: 600; white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+    .rv-diff { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rv-diff-k { color: var(--muted); font-size: .82rem; }
+    .rv-d {
+      min-height: 32px; padding: 2px 12px;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .05);
+      color: var(--muted);
+      font: inherit; font-size: .86rem;
+      cursor: pointer;
+    }
+    .rv-d[aria-pressed="true"] { border-color: transparent; color: #fff; }
+    .rv-d[data-d="1"][aria-pressed="true"] { background: #2e8a68; }
+    .rv-d[data-d="2"][aria-pressed="true"] { background: #b5832b; }
+    .rv-d[data-d="3"][aria-pressed="true"] { background: #b8344f; }
+    .rv-d[data-d="?"][aria-pressed="true"] { background: rgba(255, 255, 255, .24); }
+    .rv-rated { color: var(--gold); font-size: .85rem; font-weight: 600; }
+    .rv-how { max-width: 34em; margin: 0 auto 6px; padding-inline-start: 1.2em; color: var(--muted); text-align: start; line-height: 1.6; }
+    .rv-how li { margin-bottom: 4px; }
+    .rv-part { margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--gold); font-size: 1.1rem; font-weight: 700; text-align: center; }
+    .rv-part.first { margin-top: 6px; padding-top: 0; border-top: 0; }
+    .rv-field { display: grid; gap: 4px; margin-bottom: 10px; color: var(--muted); font-size: .9rem; }
+    .rv-in {
+      width: 100%; min-width: 0;
+      padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(255, 248, 241, .96);
+      color: var(--ink);
+      font: inherit; font-size: 16px; line-height: 1.5;
+    }
+    textarea.rv-in { resize: vertical; }
+    .rv-moment { margin-bottom: 10px; padding: 8px 12px 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); }
+    .rv-moment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+    .rv-row { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr); gap: 8px; }
+    .rv-x { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .08); color: var(--muted); font: inherit; font-size: .95rem; cursor: pointer; }
+    .rv-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rv-photo { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-size: .85rem; }
+    .rv-photo img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
+    .rv-photo-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
+    .rv-photo .rv-x { width: 28px; height: 28px; }
+    .rv-pick { cursor: pointer; }
+    .rv-g[aria-pressed="true"] { border-color: transparent; background: linear-gradient(135deg, var(--rose), var(--rose-3)); color: #fff; }
+    .rv-gift-more { margin-top: 12px; }
+    @media (hover: hover) and (pointer: fine) { .rv-btn:hover, .rv-d:hover, .rv-x:hover { filter: none; opacity: 1; color: var(--text); } }
+  </style>
+</head>
+<body>
+  <main class="wrap narrow rv">
+    <header class="rv-head">
+      <div class="kicker">✦ דף עבודה, לא מקושר מהאתר ✦</div>
+      <h1>כל מה שצריך ממך</h1>
+      <ul class="rv-how">
+        <li><b>חלק א׳, להשלים:</b> המכתב, הסיבות לאהוב אותה, רגעים ותמונות מהשנה, ומה עם כרטיס הגירוד. שום שדה לא חובה; מה שלא מולא נשאר באתר כמו שהוא עכשיו.</li>
+        <li><b>חלק ב׳, לסמן:</b> לכל שורה 👍 להשאיר · 👎 להוריד · ✏️ הערה או ניסוח אחר. לשאלות של "באותו ראש?" יש גם רמת קושי (קל, בינוני, קשה, או 🤷 אין לי מושג). היא לא מוצגת במשחק, רק קובעת את הסדר: מתחילים בקלות ומעמיקים. מה שלא מדורג נשאר עם הדירוג שלי.</li>
+        <li>בסוף כל רשימה בחלק ב׳ יש מקום לשאלות ורעיונות משלכם.</li>
+        <li>הכול נשמר לבד בדפדפן הזה, אפשר לעצור ולחזור. בסיום: "העתקת הכול" והדבקה בצ'אט, הכול בפעם אחת.</li>
+      </ul>
+    </header>
+    <nav class="rv-bar" id="rv-bar" aria-label="חלקים"></nav>
+    <h2 class="rv-part first">חלק א׳ · להשלים</h2>
+    <div id="rv-fill"></div>
+    <h2 class="rv-part">חלק ב׳ · לסמן מה להשאיר</h2>
+    <div id="rv-sections"></div>
+    <section class="rv-sec" id="rv-export" hidden>
+      <div class="rv-sec-head"><h2>הטקסט להדבקה</h2></div>
+      <p class="rv-sub">אם ההעתקה לא עבדה, אפשר לסמן את הטקסט כאן ולהעתיק ידנית.</p>
+      <textarea class="rv-out" id="rv-out" readonly></textarea>
+    </section>
+  </main>
+
+  <div class="rv-actions">
+    <button type="button" class="btn btn-primary" id="rv-copy">העתקת הכול 📋</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="rv-reset">איפוס סימונים</button>
+  </div>
+  <div class="rv-toast" id="rv-toast" role="status" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const KEY = "ann.review.v1";
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    let state;
+    try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+    state.marks = state.marks || {};
+    state.extra = state.extra || {};
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ } };
+    // marks used to be stored per section ("cards::question"); key them by the text alone,
+    // so a question that moves to another section keeps its mark
+    Object.keys(state.marks).forEach((k) => {
+      const cut = k.indexOf("::");
+      if (cut < 0) return;
+      const text = k.slice(cut + 2);
+      if (!state.marks[text]) state.marks[text] = state.marks[k];
+      delete state.marks[k];
+    });
+    save();
+
+    /* ---- part 1: what only you can write (letter, reasons, moments, gift) ---- */
+    const INFO = (state.info = Object.assign({ reasons: "", notes: "" }, state.info));
+    INFO.letter = Object.assign({ greeting: "", body: "", signature: "" }, INFO.letter);
+    INFO.gift = Object.assign({ has: "", text: "", hint: "", note: "" }, INFO.gift);
+    if (!Array.isArray(INFO.moments)) {
+      // start from what the site shows now, so those moments can be edited too
+      INFO.moments = (window.TIMELINE || []).map((m) => ({
+        date: m.date || "", title: m.title || "", text: Array.isArray(m.text) ? m.text.join("\n") : m.text || "",
+        photos: [].concat(m.photos || [], m.photo || []).map((p) => String(p).split("/").pop()),
+      }));
+    }
+    save();
+    const splitLines = (s) => String(s || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    const one = (s) => String(s || "").trim().replace(/\s*\n\s*/g, " / ");
+    const getInfo = (path) => path.split(".").reduce((o, k) => (o == null ? "" : o[k]), INFO) || "";
+    const setInfo = (path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], INFO)[last] = v; };
+    const thumbs = {}; // photo name → preview, for this visit only (the browser can't keep the files)
+    const GIFT = [["yes", "יש מתנה 🎁"], ["no", "בלי כרטיס גירוד"], ["later", "עוד לא סגור"]];
+    const FILL = [
+      { id: "letter", chip: "המכתב", done: () => splitLines(INFO.letter.body).length > 0 },
+      { id: "reasons", chip: "סיבות", done: () => splitLines(INFO.reasons).length > 0 },
+      { id: "year", chip: "השנה שלנו", done: () => !!INFO.yearTouched },
+      { id: "gift", chip: "כרטיס גירוד", done: () => !!INFO.gift.has },
+      { id: "notes", chip: "עוד", done: () => !!String(INFO.notes).trim() },
+    ];
+
+    const field = (label, path, opt = {}) => {
+      const v = esc(getInfo(path));
+      const ph = opt.ph ? ` placeholder="${esc(opt.ph)}"` : "";
+      const ctl = opt.rows
+        ? `<textarea class="rv-in" data-info="${path}" rows="${opt.rows}"${ph}>${v}</textarea>`
+        : `<input class="rv-in" type="text" data-info="${path}" value="${v}"${ph}>`;
+      return `<label class="rv-field"><span>${label}</span>${ctl}</label>`;
+    };
+
+    const momentHtml = (m, k) => `
+      <div class="rv-moment" data-m="${k}">
+        <div class="rv-moment-head">
+          <span class="rv-id">רגע ${k + 1}</span>
+          <button type="button" class="rv-x" data-act="del-moment" aria-label="הסרת הרגע">✕</button>
+        </div>
+        <div class="rv-row">
+          <label class="rv-field"><span>תאריך</span><input class="rv-in" type="text" data-mf="date" value="${esc(m.date)}" placeholder="14.2.2026"></label>
+          <label class="rv-field"><span>כותרת</span><input class="rv-in" type="text" data-mf="title" value="${esc(m.title)}" placeholder="הדייט הראשון"></label>
+        </div>
+        <label class="rv-field"><span>משפט או שניים (לא חובה)</span><textarea class="rv-in" data-mf="text" rows="2">${esc(m.text)}</textarea></label>
+        <div class="rv-photos">
+          ${(m.photos || []).map((p, j) => `
+          <span class="rv-photo">${thumbs[p] ? `<img src="${thumbs[p]}" alt="" onerror="this.remove()">` : '<span aria-hidden="true">🖼️</span>'}<span class="rv-photo-name">${esc(p)}</span><button type="button" class="rv-x" data-act="del-photo" data-j="${j}" aria-label="הסרת התמונה">✕</button></span>`).join("")}
+          <label class="btn btn-ghost btn-sm rv-pick">${(m.photos || []).length ? "עוד תמונות" : "בחירת תמונות"} 🖼️<input class="sr-only" type="file" accept="image/*,.heic,.heif" multiple data-act="pick"></label>
+        </div>
+      </div>`;
+
+    const renderMoments = () => {
+      $("#rv-moments").innerHTML = INFO.moments.length ? INFO.moments.map(momentHtml).join("") : '<p class="rv-sub">עוד אין רגעים.</p>';
+    };
+
+    function renderFill() {
+      $("#rv-fill").innerHTML = `
+        <section class="rv-sec" id="sec-letter">
+          <div class="rv-sec-head"><h2>💌 המכתב</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-draft">לטעון את הטיוטה שלי ✍️</button></div>
+          <p class="rv-sub">המכתב שבתוך המעטפה בעמוד הראשי. כרגע יש שם טיוטה שלי. אפשר לכתוב מאפס, או לטעון את הטיוטה ולשנות בה מה שרוצים.</p>
+          ${field("פתיחה", "letter.greeting", { ph: "לי אור, אהובה שלי," })}
+          ${field("המכתב עצמו (כל פסקה בשורה משלה)", "letter.body", { rows: 10 })}
+          ${field("חתימה", "letter.signature", { rows: 2, ph: "שלך, תמיד,\nשחר" })}
+        </section>
+        <section class="rv-sec" id="sec-reasons">
+          <div class="rv-sec-head"><h2>💕 סיבות לאהוב אותך</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-samples">לטעון את הדוגמאות שלי</button></div>
+          <p class="rv-sub">כל סיבה נכנסת לפתק משלה בצנצנת, כמה שרוצים. מה שייכתב כאן יחליף את הדוגמאות שלי.</p>
+          ${field("סיבה בכל שורה", "reasons", { rows: 10, ph: "הצחוק שלך\nאיך שאת מסתכלת עליי…" })}
+        </section>
+        <section class="rv-sec" id="sec-year">
+          <div class="rv-sec-head"><h2>📸 השנה שלנו</h2></div>
+          <p class="rv-sub">רגעים מהשנה: תאריך, כותרת, משפט ותמונות. הסדר לא משנה, אסדר לפי התאריכים. אפשר לשנות גם את שני הרגעים שכבר יש.</p>
+          <p class="rv-sub">📁 את קובצי התמונות עצמם מעתיקים לתיקייה <b>photos</b> שבתוך תיקיית האתר. גם HEIC מהאייפון זה בסדר, אני אקטין ואמיר. הבחירה כאן רק אומרת לי איזו תמונה שייכת לאיזה רגע.</p>
+          <div id="rv-moments"></div>
+          <button type="button" class="btn btn-ghost" id="rv-add-moment">+ להוסיף רגע</button>
+        </section>
+        <section class="rv-sec" id="sec-gift">
+          <div class="rv-sec-head"><h2>🎟️ כרטיס גירוד</h2></div>
+          <p class="rv-sub">אם יש מתנה, אפשר לחשוף אותה באתר בכרטיס שמגרדים עם האצבע.</p>
+          <div class="rv-diff" role="group" aria-label="כרטיס גירוד">
+            ${GIFT.map(([g, label]) => `<button type="button" class="rv-d rv-g" data-g="${g}" aria-pressed="${INFO.gift.has === g}">${label}</button>`).join("")}
+          </div>
+          <div class="rv-gift-more" id="rv-gift-more"${INFO.gift.has === "yes" ? "" : " hidden"}>
+            ${field("מה יתגלה מתחת לגירוד?", "gift.text", { rows: 3 })}
+            ${field("רמז קטן לפני הגירוד (לא חובה)", "gift.hint")}
+            ${field("עוד פרטים (לא חובה)", "gift.note", { ph: "מתי לחשוף, איפה באתר, תמונה של המתנה…" })}
+          </div>
+        </section>
+        <section class="rv-sec" id="sec-notes">
+          <div class="rv-sec-head"><h2>📝 עוד משהו?</h2></div>
+          <p class="rv-sub">כל דבר נוסף: כינויים, בדיחות פנימיות, השיר שלכם, או משהו לשנות באתר.</p>
+          ${field("מה עוד?", "notes", { rows: 4 })}
+        </section>`;
+      renderMoments();
+    }
+
+    function addPhotos(input) {
+      const m = INFO.moments[Number(input.closest(".rv-moment").dataset.m)];
+      m.photos = m.photos || [];
+      Array.from(input.files || []).forEach((f) => {
+        if (!thumbs[f.name]) thumbs[f.name] = URL.createObjectURL(f);
+        if (!m.photos.includes(f.name)) m.photos.push(f.name);
+      });
+      INFO.yearTouched = true;
+      save();
+      renderMoments();
+      counts();
+    }
+
+    // clicks in part 1; returns true when it handled the click
+    function fillClick(e) {
+      const t = e.target;
+      if (t.closest("#rv-draft")) {
+        const L = window.SITE && window.SITE.letter;
+        const cur = INFO.letter;
+        if (!L || ((cur.greeting || cur.body || cur.signature) && !window.confirm("להחליף את מה שכבר כתוב בטיוטה שלי?"))) return true;
+        INFO.letter = { greeting: L.greeting || "", body: (L.body || []).join("\n\n"), signature: L.signature || "" };
+        $$('[data-info^="letter."]').forEach((el) => { el.value = getInfo(el.dataset.info); });
+      } else if (t.closest("#rv-samples")) {
+        const have = splitLines(INFO.reasons);
+        const add = (Array.isArray(window.REASONS) ? window.REASONS : []).filter((r) => !have.includes(r));
+        INFO.reasons = have.concat(add).join("\n");
+        $('[data-info="reasons"]').value = INFO.reasons;
+      } else if (t.closest("#rv-add-moment")) {
+        INFO.moments.push({ date: "", title: "", text: "", photos: [] });
+        INFO.yearTouched = true;
+        renderMoments();
+        const rows = $$(".rv-moment");
+        const last = rows[rows.length - 1];
+        last.scrollIntoView({ block: "center", behavior: "smooth" });
+        $('[data-mf="date"]', last).focus({ preventScroll: true });
+      } else if (t.closest('[data-act="del-moment"]')) {
+        const k = Number(t.closest(".rv-moment").dataset.m);
+        const m = INFO.moments[k];
+        if ((m.title || m.text || (m.photos || []).length) && !window.confirm("להסיר את הרגע הזה?")) return true;
+        INFO.moments.splice(k, 1);
+        INFO.yearTouched = true;
+        renderMoments();
+      } else if (t.closest('[data-act="del-photo"]')) {
+        const b = t.closest('[data-act="del-photo"]');
+        INFO.moments[Number(b.closest(".rv-moment").dataset.m)].photos.splice(Number(b.dataset.j), 1);
+        renderMoments();
+      } else if (t.closest(".rv-g")) {
+        const g = t.closest(".rv-g").dataset.g;
+        INFO.gift.has = INFO.gift.has === g ? "" : g; // tap again to clear
+        $$(".rv-g").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === INFO.gift.has)));
+        $("#rv-gift-more").hidden = INFO.gift.has !== "yes";
+      } else {
+        return false;
+      }
+      save();
+      counts();
+      return true;
+    }
+
+    function exportFill() {
+      const out = [];
+      const L = INFO.letter;
+      const body = splitLines(L.body);
+      out.push("== 💌 המכתב ==");
+      if (!body.length && !L.greeting.trim() && !L.signature.trim()) out.push("(עוד לא מולא)");
+      else {
+        if (L.greeting.trim()) out.push(`פתיחה: ${L.greeting.trim()}`);
+        body.forEach((p) => out.push(`¶ ${p}`));
+        if (L.signature.trim()) out.push(`חתימה: ${one(L.signature)}`);
+      }
+      out.push("");
+      const R = splitLines(INFO.reasons);
+      out.push(`== 💕 סיבות לאהוב אותך${R.length ? ` (${R.length})` : ""} ==`);
+      if (R.length) R.forEach((r) => out.push(`• ${r}`));
+      else out.push("(עוד לא מולא)");
+      out.push("");
+      const M = INFO.moments.filter((m) => String(m.date).trim() || String(m.title).trim() || String(m.text).trim() || (m.photos || []).length);
+      out.push(`== 📸 השנה שלנו${INFO.yearTouched && M.length ? ` (${M.length})` : ""} ==`);
+      if (!INFO.yearTouched || !M.length) out.push("(עוד לא מולא)");
+      else {
+        M.forEach((m, k) => {
+          out.push(`${k + 1}. ${[String(m.date).trim(), String(m.title).trim()].filter(Boolean).join(" · ") || "(בלי כותרת)"}`);
+          if (String(m.text).trim()) out.push(`   ${one(m.text)}`);
+          if ((m.photos || []).length) out.push(`   📷 ${m.photos.join(", ")}`);
+        });
+      }
+      out.push("");
+      const G = INFO.gift;
+      out.push("== 🎟️ כרטיס גירוד ==");
+      const gl = (GIFT.find(([g]) => g === G.has) || [])[1];
+      if (!gl) out.push("(עוד לא מולא)");
+      else {
+        out.push(gl);
+        if (G.has === "yes") {
+          if (G.text.trim()) out.push(`מתחת לגירוד: ${one(G.text)}`);
+          if (G.hint.trim()) out.push(`רמז: ${G.hint.trim()}`);
+          if (G.note.trim()) out.push(`פרטים: ${G.note.trim()}`);
+        }
+      }
+      out.push("");
+      if (String(INFO.notes).trim()) out.push("== 📝 עוד ==", String(INFO.notes).trim(), "");
+      return out;
+    }
+
+    const levelItems = (levels, unit) => {
+      const out = [];
+      (Array.isArray(levels) ? levels : []).forEach((l) => (l.options || []).forEach((o) => out.push({ text: o, level: `ב־${l.at} ${unit}` })));
+      return out;
+    };
+    const SECTIONS = [
+      { id: "cards", prefix: "C", title: "קלפים עלינו", sub: "מצב 1: שאלות עמוקות לשיחה, בלי תשובה אחת נכונה", newLabel: "שאלות חדשות משלכם (שאלה בכל שורה)",
+        items: (window.CARD_QUESTIONS || []).map((x) => (typeof x === "string" ? { text: x } : { text: x.q, ans: x.a, level: x.c })) },
+      { id: "match", prefix: "M", title: "באותו ראש?", sub: "מצב 2: שניכם עונים בתורות ומשווים", newLabel: "שאלות חדשות משלכם (שאלה בכל שורה)", diff: true,
+        items: (window.MATCH_QUESTIONS || []).map((x) => ({ text: typeof x === "string" ? x : x.q })) },
+      { id: "prizes", prefix: "P", title: "פרסים", sub: "לשניכם, נפתחים לפי נקודות", newLabel: "רעיונות לפרסים (אחד בכל שורה)",
+        items: levelItems(window.PRIZE_LEVELS, "נקודות") },
+      { id: "punish", prefix: "U", title: "עונשים", sub: "מגיעים לפי פספוסים, והמשחק בוחר מי מבצע", newLabel: "רעיונות לעונשים (אחד בכל שורה)",
+        items: levelItems(window.PUNISHMENT_LEVELS, "פספוסים") },
+    ];
+    SECTIONS.forEach((sec) => sec.items.forEach((it, i) => { it.id = sec.prefix + (i + 1); it.key = it.text; }));
+    const mark = (it) => Object.assign({ v: "", note: "", d: "" }, state.marks[it.key]);
+    const DIFF = [["1", "קל"], ["2", "בינוני"], ["3", "קשה"], ["?", "🤷 אין לי מושג"]];
+    const show = (t) => esc(t).replace(/\{other\}/g, '<span class="rv-ph">השני/ה</span>').replace(/\{me\}/g, '<span class="rv-ph">המבצע/ת</span>');
+
+    const itemHtml = (it, sec) => {
+      const m = mark(it);
+      const diff = !sec.diff ? "" : `
+          <div class="rv-diff" role="group" aria-label="רמת קושי">
+            <span class="rv-diff-k">רמת קושי:</span>
+            ${DIFF.map(([d, label]) => `<button type="button" class="rv-d" data-d="${d}" aria-pressed="${m.d === d}">${label}</button>`).join("")}
+          </div>`;
+      return `
+        <div class="rv-item${m.v === "y" ? " yes" : m.v === "n" ? " no" : ""}" data-key="${esc(it.key)}">
+          <div class="rv-text"><span class="rv-id">${it.id}</span>${show(it.text)}${it.ans ? `<span class="rv-ans">תשובה: ${esc(it.ans)}</span>` : ""}</div>
+          <div class="rv-btns">
+            <button type="button" class="rv-btn y" data-act="y" aria-pressed="${m.v === "y"}" aria-label="להשאיר">👍</button>
+            <button type="button" class="rv-btn n" data-act="n" aria-pressed="${m.v === "n"}" aria-label="להוריד">👎</button>
+            <button type="button" class="rv-btn e${m.note ? " has" : ""}" data-act="e" aria-label="הערה">✏️</button>
+          </div>
+          ${diff}
+          <input class="rv-note" type="text" placeholder="הערה או ניסוח אחר…" value="${esc(m.note)}"${m.note ? "" : " hidden"}>
+        </div>`;
+    };
+
+    function render() {
+      $("#rv-bar").innerHTML = FILL.map((f) => `<a class="rv-chip" href="#sec-${f.id}">${f.chip}<span data-fill="${f.id}"></span></a>`).join("") +
+        SECTIONS.map((sec) => `<a class="rv-chip" href="#sec-${sec.id}">${sec.title}<span data-count="${sec.id}"></span></a>`).join("") +
+        '<span class="rv-total" id="rv-total"></span>';
+      $("#rv-sections").innerHTML = SECTIONS.map((sec) => {
+        let last = null;
+        const items = sec.items.map((it) => {
+          const head = it.level && it.level !== last ? `<div class="rv-level">${esc(it.level)}</div>` : "";
+          last = it.level;
+          return head + itemHtml(it, sec);
+        }).join("");
+        return `
+          <section class="rv-sec" id="sec-${sec.id}">
+            <div class="rv-sec-head">
+              <h2>${sec.title}</h2>
+              ${sec.diff ? `<span class="rv-rated" data-rated="${sec.id}"></span>` : ""}
+              <button type="button" class="btn btn-ghost btn-sm" data-all="${sec.id}">לסמן את כל השאר 👍</button>
+            </div>
+            <p class="rv-sub">${sec.sub}</p>
+            ${items || '<p class="rv-sub">אין כרגע פריטים.</p>'}
+            <label class="rv-new"><span>${sec.newLabel}</span><textarea data-extra="${sec.id}" rows="3">${esc(state.extra[sec.id] || "")}</textarea></label>
+          </section>`;
+      }).join("");
+      counts();
+    }
+
+    function counts() {
+      let done = 0;
+      let total = 0;
+      SECTIONS.forEach((sec) => {
+        const d = sec.items.filter((it) => mark(it).v).length;
+        done += d;
+        total += sec.items.length;
+        const el = $(`[data-count="${sec.id}"]`);
+        if (el) el.textContent = `${d}/${sec.items.length}`;
+        const rated = $(`[data-rated="${sec.id}"]`);
+        if (rated) rated.textContent = `קושי דורג: ${sec.items.filter((it) => mark(it).d).length}/${sec.items.length}`;
+      });
+      $("#rv-total").textContent = `סומנו ${done} מתוך ${total}`;
+      FILL.forEach((f) => { const el = $(`[data-fill="${f.id}"]`); if (el) el.textContent = f.done() ? "✓" : ""; });
+    }
+
+    function setMark(key, patch) {
+      const m = Object.assign({ v: "", note: "", d: "" }, state.marks[key], patch);
+      if (!m.v && !m.note && !m.d) delete state.marks[key];
+      else state.marks[key] = m;
+      save();
+    }
+
+    document.addEventListener("click", (e) => {
+      if (fillClick(e)) return;
+      const dBtn = e.target.closest(".rv-item .rv-d");
+      if (dBtn) {
+        const row = dBtn.closest(".rv-item");
+        const key = row.dataset.key;
+        const d = (state.marks[key] || {}).d === dBtn.dataset.d ? "" : dBtn.dataset.d; // tap again to clear
+        setMark(key, { d });
+        $$(".rv-d", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === d)));
+        counts();
+        return;
+      }
+      const btn = e.target.closest(".rv-btn");
+      if (btn) {
+        const row = btn.closest(".rv-item");
+        const key = row.dataset.key;
+        if (btn.dataset.act === "e") {
+          const inp = $(".rv-note", row);
+          inp.hidden = false;
+          inp.focus();
+          return;
+        }
+        const v = (state.marks[key] || {}).v === btn.dataset.act ? "" : btn.dataset.act; // tap again to clear
+        setMark(key, { v });
+        row.classList.toggle("yes", v === "y");
+        row.classList.toggle("no", v === "n");
+        $$(".rv-btn.y, .rv-btn.n", row).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.act === v)));
+        counts();
+        return;
+      }
+      const all = e.target.closest("[data-all]");
+      if (all) {
+        const sec = SECTIONS.find((s) => s.id === all.dataset.all);
+        sec.items.forEach((it) => { if (!mark(it).v) setMark(it.key, { v: "y" }); });
+        render();
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.matches(".rv-note")) {
+        const row = e.target.closest(".rv-item");
+        const note = e.target.value.trim();
+        setMark(row.dataset.key, { note });
+        $(".rv-btn.e", row).classList.toggle("has", !!note);
+      } else if (e.target.matches("[data-extra]")) {
+        state.extra[e.target.dataset.extra] = e.target.value;
+        save();
+      } else if (e.target.matches("[data-info]")) {
+        setInfo(e.target.dataset.info, e.target.value);
+        save();
+        counts();
+      } else if (e.target.matches("[data-mf]")) {
+        INFO.moments[Number(e.target.closest(".rv-moment").dataset.m)][e.target.dataset.mf] = e.target.value;
+        INFO.yearTouched = true;
+        save();
+        counts();
+      }
+    });
+    document.addEventListener("change", (e) => { if (e.target.matches('[data-act="pick"]')) addPhotos(e.target); });
+
+    function exportText() {
+      const lines = ["כל מה שצריך לאתר יום השנה 💌", "", ...exportFill(), "———— חלק ב׳: סימונים ————", ""];
+      SECTIONS.forEach((sec) => {
+        const yes = [];
+        const no = [];
+        const notes = [];
+        const open = [];
+        sec.items.forEach((it) => {
+          const m = mark(it);
+          const label = `${it.id}${it.level ? ` (${it.level})` : ""} · ${it.text}`;
+          if (m.v === "y") yes.push(it.id);
+          else if (m.v === "n") no.push(label);
+          else open.push(it.id);
+          if (m.note) notes.push(`${label} ← ${m.note}`);
+        });
+        const extra = String(state.extra[sec.id] || "").split("\n").map((x) => x.trim()).filter(Boolean);
+        lines.push(`== ${sec.title} (${sec.items.length}) ==`);
+        if (yes.length) lines.push(`👍 להשאיר (${yes.length}): ${yes.join(", ")}`);
+        if (no.length) { lines.push(`👎 להוריד (${no.length}):`); no.forEach((x) => lines.push(`• ${x}`)); }
+        if (notes.length) { lines.push("✏️ הערות:"); notes.forEach((x) => lines.push(`• ${x}`)); }
+        if (sec.diff) {
+          const by = { "1": [], "2": [], "3": [], "?": [] };
+          sec.items.forEach((it) => { const d = mark(it).d; if (by[d]) by[d].push(it.id); });
+          const names = { "1": "קל", "2": "בינוני", "3": "קשה", "?": "🤷 אין מושג" };
+          const rated = Object.keys(by).filter((k) => by[k].length);
+          if (rated.length) { lines.push("🎚️ רמת קושי:"); rated.forEach((k) => lines.push(`  ${names[k]}: ${by[k].join(", ")}`)); }
+        }
+        if (open.length) lines.push(`❔ לא סומנו (${open.length}): ${open.join(", ")}`);
+        if (extra.length) { lines.push(`➕ חדשות (${extra.length}):`); extra.forEach((x) => lines.push(`• ${x}`)); }
+        lines.push("");
+      });
+      return lines.join("\n").trim();
+    }
+
+    let toastTimer = 0;
+    function toast(msg) {
+      const t = $("#rv-toast");
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+    }
+
+    $("#rv-copy").addEventListener("click", async () => {
+      const text = exportText();
+      const out = $("#rv-out");
+      out.value = text;
+      $("#rv-export").hidden = false;
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; }
+      } catch (e) { /* fall back below */ }
+      if (!ok) {
+        try { out.focus(); out.select(); ok = document.execCommand("copy"); } catch (e) { /* manual copy */ }
+      }
+      toast(ok ? "הועתק ✓ עכשיו להדביק בצ'אט" : "אפשר להעתיק מהתיבה בתחתית העמוד");
+      if (!ok) out.scrollIntoView({ block: "center" });
+    });
+
+    $("#rv-reset").addEventListener("click", () => {
+      if (!window.confirm("למחוק את כל הסימונים וההערות על השאלות? המכתב, הסיבות והרגעים נשארים.")) return;
+      state = { marks: {}, extra: {}, info: INFO };
+      save();
+      render();
+      $("#rv-export").hidden = true;
+    });
+
+    renderFill();
+    render();
+  })();
+  </script>
+</body>
+</html>
