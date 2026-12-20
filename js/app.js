@@ -263,7 +263,7 @@
     paper.addEventListener("pointerup", (e) => {
       const dx = e.clientX - sx;
       const dy = e.clientY - sy;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) turn(dx < 0 ? 1 : -1); // a swipe to the left turns forward
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) turn(dx > 0 ? 1 : -1); // RTL: a swipe to the right turns forward, like a Hebrew book
     });
 
     let opening = false;
@@ -1259,7 +1259,7 @@
         if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
         swiped = true;
         setTimeout(() => { swiped = false; }, 80);
-        go(dx < 0 ? 1 : -1); // a swipe to the left moves forward, like the arrow keys
+        go(dx > 0 ? 1 : -1); // RTL: a swipe to the right moves forward, like turning a page in a Hebrew book
       });
       story.addEventListener("pointercancel", () => { pid = null; });
       story.addEventListener("click", (e) => {
