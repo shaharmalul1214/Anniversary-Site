@@ -198,14 +198,77 @@
     const env = $("#envelope");
     const modal = $("#letter-modal");
     const closeBtn = $("#letter-close");
-    $("#letter-to").textContent = L.greeting || "";
-    $("#letter-body").innerHTML = L.body.map((p, i) => `<p style="--i:${i}">${esc(p)}</p>`).join("");
+    const paper = $(".letter", modal);
+    const body = $("#letter-body");
+    const to = $("#letter-to");
     const sign = $("#letter-sign");
+    const prev = $("#letter-prev");
+    const next = $("#letter-next");
+
+    // body: one paragraph per line. "---" starts a new page, "> " is a big quote, "- " a line in a list,
+    // **words** are bold and *words* get a highlighter
+    const fmt = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<mark>$1</mark>");
+    const pages = [[]];
+    L.body.forEach((p) => {
+      const s = String(p).trim();
+      if (s === "---") pages.push([]);
+      else if (s) pages[pages.length - 1].push(s);
+    });
+    const pageHtml = (items) => {
+      let html = "";
+      let k = 0; // order of appearance
+      for (let j = 0; j < items.length; j++) {
+        if (items[j].startsWith("- ")) {
+          let lis = "";
+          for (; j < items.length && items[j].startsWith("- "); j++) lis += `<li style="--i:${k++}">${fmt(items[j].slice(2))}</li>`;
+          j--;
+          html += `<ul class="letter-list">${lis}</ul>`;
+        } else if (items[j].startsWith("> ")) {
+          html += `<blockquote class="letter-quote" style="--i:${k++}">${fmt(items[j].slice(2))}</blockquote>`;
+        } else {
+          html += `<p style="--i:${k++}">${fmt(items[j])}</p>`;
+        }
+      }
+      return { html, k };
+    };
+    to.textContent = L.greeting || "";
     sign.innerHTML = esc(L.signature || "").replace(/\n/g, "<br>");
-    sign.style.setProperty("--i", L.body.length);
+    $("#letter-nav").hidden = pages.length < 2;
+    $("#letter-dots").innerHTML = pages.map(() => "<i></i>").join("");
+    let page = 0;
+    const showPage = (n, turning) => {
+      page = Math.max(0, Math.min(pages.length - 1, n));
+      const last = page === pages.length - 1;
+      const { html, k } = pageHtml(pages[page]);
+      body.classList.toggle("page-turn", !!turning); // not "turn": that class belongs to the match game
+      body.innerHTML = html;
+      to.hidden = page > 0;
+      sign.hidden = !last;
+      sign.style.setProperty("--i", k);
+      prev.style.visibility = page > 0 ? "" : "hidden";
+      next.style.visibility = last ? "hidden" : "";
+      $$("#letter-dots i").forEach((d, i) => d.classList.toggle("on", i === page));
+      paper.scrollTop = 0;
+    };
+    const turn = (d) => {
+      if (modal.hidden || page + d < 0 || page + d >= pages.length) return;
+      showPage(page + d, true);
+      Sound.flip();
+    };
+    prev.addEventListener("click", () => turn(-1));
+    next.addEventListener("click", () => turn(1));
+    let sx = 0;
+    let sy = 0;
+    paper.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+    paper.addEventListener("pointerup", (e) => {
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) turn(dx < 0 ? 1 : -1); // a swipe to the left turns forward
+    });
 
     let opening = false;
     const open = () => {
+      showPage(0, false);
       modal.hidden = false;
       document.body.classList.add("no-scroll");
       requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("show")));
@@ -227,7 +290,12 @@
     });
     closeBtn.addEventListener("click", close);
     modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (modal.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") turn(1); // RTL: left is forward
+      else if (e.key === "ArrowRight") turn(-1);
+    });
   }
 
   /* ---------- top bar ---------- */

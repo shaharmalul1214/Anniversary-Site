@@ -30,7 +30,7 @@ All the text is in `js/data.js`:
 
 ## Reviewing the questions
 
-Open `review.html` (it isn't linked from the site). Part 1 collects what only you can write: the letter (from scratch or starting from my draft), the reasons, the year's moments with the file names of their photos, the scratch-card gift, and any other notes. The photo files themselves go in `photos/`. Part 2 has 👍 / 👎 / ✏️ for every question, prize and punishment; the match questions also get a difficulty (קל / בינוני / קשה / 🤷), and each list has a box for new ones. Everything is saved in that browser, and "העתקת הכול" copies one summary to paste back into the chat. "איפוס סימונים" clears only part 2. The file can be deleted before publishing.
+Open `review.html` (it isn't linked from the site). Part 1 collects what only you can write: changes to the letter (it can load the letter that's on the site; in data.js, "---" starts a new page of the letter, "> " a big quote, "- " a list line, `**bold**` and `*highlight*`), the reasons, the year's moments with the file names of their photos, the scratch-card gift, and any other notes. The photo files themselves go in `photos/`. Part 2 has 👍 / 👎 / ✏️ for every question, prize and punishment; the match questions also get a difficulty (קל / בינוני / קשה / 🤷), and each list has a box for new ones. Everything is saved in that browser, and "העתקת הכול" copies one summary to paste back into the chat. "איפוס סימונים" clears only part 2. The file can be deleted before publishing.
 
 ## Notes
 

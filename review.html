@@ -243,8 +243,8 @@
     function renderFill() {
       $("#rv-fill").innerHTML = `
         <section class="rv-sec" id="sec-letter">
-          <div class="rv-sec-head"><h2>💌 המכתב</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-draft">לטעון את הטיוטה שלי ✍️</button></div>
-          <p class="rv-sub">המכתב שבתוך המעטפה בעמוד הראשי. כרגע יש שם טיוטה שלי. אפשר לכתוב מאפס, או לטעון את הטיוטה ולשנות בה מה שרוצים.</p>
+          <div class="rv-sec-head"><h2>💌 המכתב</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-draft">לטעון את המכתב שבאתר ✍️</button></div>
+          <p class="rv-sub">המכתב שבתוך המעטפה בעמוד הראשי. המכתב שלך כבר שם; כדי לשנות בו משהו, אפשר לטעון אותו לכאן ולערוך.</p>
           ${field("פתיחה", "letter.greeting", { ph: "לי אור, אהובה שלי," })}
           ${field("המכתב עצמו (כל פסקה בשורה משלה)", "letter.body", { rows: 10 })}
           ${field("חתימה", "letter.signature", { rows: 2, ph: "שלך, תמיד,\nשחר" })}
@@ -300,7 +300,7 @@
       if (t.closest("#rv-draft")) {
         const L = window.SITE && window.SITE.letter;
         const cur = INFO.letter;
-        if (!L || ((cur.greeting || cur.body || cur.signature) && !window.confirm("להחליף את מה שכבר כתוב בטיוטה שלי?"))) return true;
+        if (!L || ((cur.greeting || cur.body || cur.signature) && !window.confirm("להחליף את מה שכבר כתוב כאן במכתב שבאתר?"))) return true;
         INFO.letter = { greeting: L.greeting || "", body: (L.body || []).join("\n\n"), signature: L.signature || "" };
         $$('[data-info^="letter."]').forEach((el) => { el.value = getInfo(el.dataset.info); });
       } else if (t.closest("#rv-samples")) {
