@@ -1028,7 +1028,7 @@ body[data-screen="year"] { overflow: hidden; }
 .letter-dots { display: flex; gap: 6px; }
 .letter-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(184, 29, 80, .22); transition: width .3s, background .3s; }
 .letter-dots i.on { width: 20px; background: var(--rose-3); }
-.letter-sign { margin-top: var(--line-h); text-align: left; font-family: var(--f-hand); font-weight: 700; font-size: clamp(1.7rem, 7vw, 2.1rem); line-height: 1.1; color: var(--rose-3); }
+.letter-sign { margin-top: var(--line-h); text-align: start; font-family: var(--f-hand); font-weight: 700; font-size: clamp(1.7rem, 7vw, 2.1rem); line-height: 1.1; color: var(--rose-3); }
 .modal.show .letter-body > p, .modal.show .letter-body > blockquote, .modal.show .letter-body li, .modal.show .letter-sign { animation: fadeUp .7s ease both; animation-delay: calc(min(var(--i), 8) * .22s + .35s); }
 .modal.show .letter-body.page-turn > p, .modal.show .letter-body.page-turn > blockquote, .modal.show .letter-body.page-turn li, .modal.show .letter-body.page-turn ~ .letter-sign { animation-delay: calc(min(var(--i), 8) * .14s + .05s); }
 
