@@ -123,8 +123,6 @@
     .rv-photo-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; }
     .rv-photo .rv-x { width: 28px; height: 28px; }
     .rv-pick { cursor: pointer; }
-    .rv-g[aria-pressed="true"] { border-color: transparent; background: linear-gradient(135deg, var(--rose), var(--rose-3)); color: #fff; }
-    .rv-gift-more { margin-top: 12px; }
     @media (hover: hover) and (pointer: fine) { .rv-btn:hover, .rv-d:hover, .rv-x:hover { filter: none; opacity: 1; color: var(--text); } }
   </style>
 </head>
@@ -134,7 +132,7 @@
       <div class="kicker">✦ דף עבודה, לא מקושר מהאתר ✦</div>
       <h1>כל מה שצריך ממך</h1>
       <ul class="rv-how">
-        <li><b>חלק א׳, להשלים:</b> המכתב, הסיבות לאהוב אותה, רגעים ותמונות מהשנה, ומה עם כרטיס הגירוד. שום שדה לא חובה; מה שלא מולא נשאר באתר כמו שהוא עכשיו.</li>
+        <li><b>חלק א׳, להשלים:</b> המכתב, הסיבות לאהוב אותה, ורגעים ותמונות מהשנה. שום שדה לא חובה; מה שלא מולא נשאר באתר כמו שהוא עכשיו.</li>
         <li><b>חלק ב׳, לסמן:</b> לכל שורה 👍 להשאיר · 👎 להוריד · ✏️ הערה או ניסוח אחר. לשאלות של "באותו ראש?" יש גם רמת קושי (קל, בינוני, קשה, או 🤷 אין לי מושג). היא לא מוצגת במשחק, רק קובעת את הסדר: מתחילים בקלות ומעמיקים. מה שלא מדורג נשאר עם הדירוג שלי.</li>
         <li>בסוף כל רשימה בחלק ב׳ יש מקום לשאלות ורעיונות משלכם.</li>
         <li>הכול נשמר לבד בדפדפן הזה, אפשר לעצור ולחזור. בסיום: "העתקת הכול" והדבקה בצ'אט, הכול בפעם אחת.</li>
@@ -183,10 +181,9 @@
     });
     save();
 
-    /* ---- part 1: what only you can write (letter, reasons, moments, gift) ---- */
+    /* ---- part 1: what only you can write (letter, reasons, moments) ---- */
     const INFO = (state.info = Object.assign({ reasons: "", notes: "" }, state.info));
     INFO.letter = Object.assign({ greeting: "", body: "", signature: "" }, INFO.letter);
-    INFO.gift = Object.assign({ has: "", text: "", hint: "", note: "" }, INFO.gift);
     if (!Array.isArray(INFO.moments)) {
       // start from what the site shows now, so those moments can be edited too
       INFO.moments = (window.TIMELINE || []).map((m) => ({
@@ -200,12 +197,10 @@
     const getInfo = (path) => path.split(".").reduce((o, k) => (o == null ? "" : o[k]), INFO) || "";
     const setInfo = (path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], INFO)[last] = v; };
     const thumbs = {}; // photo name → preview, for this visit only (the browser can't keep the files)
-    const GIFT = [["yes", "יש מתנה 🎁"], ["no", "בלי כרטיס גירוד"], ["later", "עוד לא סגור"]];
     const FILL = [
       { id: "letter", chip: "המכתב", done: () => splitLines(INFO.letter.body).length > 0 },
       { id: "reasons", chip: "סיבות", done: () => splitLines(INFO.reasons).length > 0 },
       { id: "year", chip: "השנה שלנו", done: () => !!INFO.yearTouched },
-      { id: "gift", chip: "כרטיס גירוד", done: () => !!INFO.gift.has },
       { id: "notes", chip: "עוד", done: () => !!String(INFO.notes).trim() },
     ];
 
@@ -243,14 +238,14 @@
     function renderFill() {
       $("#rv-fill").innerHTML = `
         <section class="rv-sec" id="sec-letter">
-          <div class="rv-sec-head"><h2>💌 המכתב</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-draft">לטעון את המכתב שבאתר ✍️</button></div>
+          <div class="rv-sec-head"><h2>💌 המכתב</h2>${window.SITE && window.SITE.letter ? '<button type="button" class="btn btn-ghost btn-sm" id="rv-draft">לטעון את המכתב שבאתר ✍️</button>' : ""}</div>
           <p class="rv-sub">המכתב שבתוך המעטפה בעמוד הראשי. המכתב שלך כבר שם; כדי לשנות בו משהו, אפשר לטעון אותו לכאן ולערוך.</p>
           ${field("פתיחה", "letter.greeting", { ph: "לי אור, אהובה שלי," })}
           ${field("המכתב עצמו (כל פסקה בשורה משלה)", "letter.body", { rows: 10 })}
           ${field("חתימה", "letter.signature", { rows: 2, ph: "שלך, תמיד,\nשחר" })}
         </section>
         <section class="rv-sec" id="sec-reasons">
-          <div class="rv-sec-head"><h2>💕 סיבות לאהוב אותך</h2><button type="button" class="btn btn-ghost btn-sm" id="rv-samples">לטעון את הדוגמאות שלי</button></div>
+          <div class="rv-sec-head"><h2>💕 סיבות לאהוב אותך</h2>${Array.isArray(window.REASONS) && window.REASONS.length ? '<button type="button" class="btn btn-ghost btn-sm" id="rv-samples">לטעון את הדוגמאות שלי</button>' : ""}</div>
           <p class="rv-sub">כל סיבה נכנסת לפתק משלה בצנצנת, כמה שרוצים. מה שייכתב כאן יחליף את הדוגמאות שלי.</p>
           ${field("סיבה בכל שורה", "reasons", { rows: 10, ph: "הצחוק שלך\nאיך שאת מסתכלת עליי…" })}
         </section>
@@ -260,18 +255,6 @@
           <p class="rv-sub">📁 את קובצי התמונות עצמם מעתיקים לתיקייה <b>photos</b> שבתוך תיקיית האתר. גם HEIC מהאייפון זה בסדר, אני אקטין ואמיר. הבחירה כאן רק אומרת לי איזו תמונה שייכת לאיזה רגע.</p>
           <div id="rv-moments"></div>
           <button type="button" class="btn btn-ghost" id="rv-add-moment">+ להוסיף רגע</button>
-        </section>
-        <section class="rv-sec" id="sec-gift">
-          <div class="rv-sec-head"><h2>🎟️ כרטיס גירוד</h2></div>
-          <p class="rv-sub">אם יש מתנה, אפשר לחשוף אותה באתר בכרטיס שמגרדים עם האצבע.</p>
-          <div class="rv-diff" role="group" aria-label="כרטיס גירוד">
-            ${GIFT.map(([g, label]) => `<button type="button" class="rv-d rv-g" data-g="${g}" aria-pressed="${INFO.gift.has === g}">${label}</button>`).join("")}
-          </div>
-          <div class="rv-gift-more" id="rv-gift-more"${INFO.gift.has === "yes" ? "" : " hidden"}>
-            ${field("מה יתגלה מתחת לגירוד?", "gift.text", { rows: 3 })}
-            ${field("רמז קטן לפני הגירוד (לא חובה)", "gift.hint")}
-            ${field("עוד פרטים (לא חובה)", "gift.note", { ph: "מתי לחשוף, איפה באתר, תמונה של המתנה…" })}
-          </div>
         </section>
         <section class="rv-sec" id="sec-notes">
           <div class="rv-sec-head"><h2>📝 עוד משהו?</h2></div>
@@ -327,11 +310,6 @@
         const b = t.closest('[data-act="del-photo"]');
         INFO.moments[Number(b.closest(".rv-moment").dataset.m)].photos.splice(Number(b.dataset.j), 1);
         renderMoments();
-      } else if (t.closest(".rv-g")) {
-        const g = t.closest(".rv-g").dataset.g;
-        INFO.gift.has = INFO.gift.has === g ? "" : g; // tap again to clear
-        $$(".rv-g").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.g === INFO.gift.has)));
-        $("#rv-gift-more").hidden = INFO.gift.has !== "yes";
       } else {
         return false;
       }
@@ -366,19 +344,6 @@
           if (String(m.text).trim()) out.push(`   ${one(m.text)}`);
           if ((m.photos || []).length) out.push(`   📷 ${m.photos.join(", ")}`);
         });
-      }
-      out.push("");
-      const G = INFO.gift;
-      out.push("== 🎟️ כרטיס גירוד ==");
-      const gl = (GIFT.find(([g]) => g === G.has) || [])[1];
-      if (!gl) out.push("(עוד לא מולא)");
-      else {
-        out.push(gl);
-        if (G.has === "yes") {
-          if (G.text.trim()) out.push(`מתחת לגירוד: ${one(G.text)}`);
-          if (G.hint.trim()) out.push(`רמז: ${G.hint.trim()}`);
-          if (G.note.trim()) out.push(`פרטים: ${G.note.trim()}`);
-        }
       }
       out.push("");
       if (String(INFO.notes).trim()) out.push("== 📝 עוד ==", String(INFO.notes).trim(), "");

@@ -368,6 +368,7 @@
   let playing = false;
   let timer = 0;
   let nextBar = 0;
+  let anchor = 0; // when a bar started, to know where the beat is
   let barNo = 0;
   let resumeOnShow = false;
   const listeners = [];
@@ -376,7 +377,7 @@
   function tick() {
     if (!playing || !ctx) return;
     const now = ctx.currentTime;
-    if (nextBar < now + 0.05) nextBar = now + 0.1; // the tab was throttled: skip ahead instead of piling up
+    if (nextBar < now + 0.05) { nextBar = now + 0.1; anchor = nextBar; } // the tab was throttled: skip ahead instead of piling up
     const e = { c: ctx, fx, s: sess };
     while (nextBar < now + 2.4) {
       scheduleBar(e, barNo, nextBar);
@@ -397,6 +398,7 @@
     fx.out.gain.setValueAtTime(Math.max(fx.out.gain.value, 0.0001), now);
     fx.out.gain.linearRampToValueAtTime(LEVEL, now + 3);
     nextBar = now + 0.15;
+    anchor = nextBar;
     tick();
     clearInterval(timer);
     timer = setInterval(tick, 200);
@@ -469,6 +471,13 @@
       return playing;
     },
     onChange(fn) { listeners.push(fn); },
+    // where in the beat the song is now (0..1), or -1 when it isn't playing
+    phase() {
+      if (!playing || !ctx) return -1;
+      const t = ctx.currentTime - anchor;
+      return t < 0 ? -1 : (t % BEAT) / BEAT;
+    },
+    prime: preferPlayback, // call from a tap, so an iPhone on silent still plays
     _render: render,
   };
 })();

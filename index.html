@@ -17,7 +17,7 @@
   <meta name="format-detection" content="telephone=no">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-screen="home">
+<body data-screen="home" class="locked">
   <div class="sky" id="sky" aria-hidden="true"></div>
   <div class="fx" id="fx" aria-hidden="true"></div>
 
@@ -33,6 +33,46 @@
     </div>
   </nav>
   <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- ============ The lock: riddles open the pieces of a code; then a call ============ -->
+  <div class="lock" id="lock" hidden>
+    <div class="lock-dial" id="lock-dial">
+      <div class="lock-badge" aria-hidden="true"><svg viewBox="0 0 32 30"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
+      <h1 class="lock-title">רגע, לפני שנכנסים…</h1>
+      <p class="lock-sub" id="lock-sub">לא כל אחת יכולה להיכנס לכאן.<br>רק מי שתוכיח שהיא אהבת חיי ❤️<span class="lock-sub2">כל תשובה נכונה פותחת ספרה בקוד 🔐</span></p>
+      <div class="lock-tray" id="lock-tray" dir="ltr" aria-label="הספרות שכבר נפתחו"></div>
+      <div class="riddle" id="riddle">
+        <p class="riddle-q" id="riddle-q"></p>
+        <div class="riddle-ans" id="riddle-ans" dir="ltr" aria-live="polite"></div>
+        <p class="lock-msg" id="lock-msg" role="status"></p>
+        <div class="keypad" id="keypad" dir="ltr"></div>
+        <div class="riddle-actions">
+          <button class="riddle-skip" id="riddle-skip" type="button">חידה אחרת ↻</button>
+          <button class="btn btn-primary riddle-check" id="riddle-check" type="button" disabled>בדיקה</button>
+          <button class="riddle-hint" id="riddle-hint" type="button" hidden>רמז 💡</button>
+        </div>
+      </div>
+      <div class="lock-final" id="lock-final" hidden>
+        <div class="final-number" id="final-number" dir="ltr"></div>
+        <p class="final-line" id="final-line" role="status"></p>
+        <button class="lock-call-btn" id="lock-call-btn" type="button" aria-label="להתקשר" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lock-call" id="lock-call" hidden>
+      <div class="call-avatar"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
+      <div class="call-name" id="call-name" dir="ltr"></div>
+      <div class="call-state" id="call-state"></div>
+      <div class="call-who" id="call-who" hidden>
+        <div class="who-bubble">מי זאת? 🤨</div>
+        <div class="who-screen" id="who-screen" aria-live="polite"></div>
+        <div class="keypad t9" id="who-keys" dir="ltr"></div>
+        <button class="who-send" id="who-send" type="button">זאת אני ✓</button>
+        <p class="who-reply" id="who-reply" role="status"></p>
+      </div>
+    </div>
+  </div>
 
   <main>
     <!-- ============ Home ============ -->
@@ -266,6 +306,8 @@
   </div>
 
   <script src="js/data.js"></script>
+  <script src="vault/data.js"></script>
+  <script src="js/vault.js"></script>
   <script src="js/music.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,3 +1,5 @@
 .DS_Store
 # originals dropped into photos/ are converted to the dated copies the site uses
 photos/IMG-*
+# the plain letter, moments, reasons and photos: only their encrypted form (vault/) is published
+private/
