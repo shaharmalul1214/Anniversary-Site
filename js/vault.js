@@ -1,5 +1,5 @@
 /* =====================================================================
-   The vault: the letter, the year's moments, the reasons and the photos are published only
+   The vault: the letter, the year's moments and the photos are published only
    encrypted (vault/data.js + vault/pNN.js, built by tools/vault.py). The code opens them here
    with WebCrypto: PBKDF2-SHA256 -> AES-GCM. Nothing is sent anywhere.
    ===================================================================== */

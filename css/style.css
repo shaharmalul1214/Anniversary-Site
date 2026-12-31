@@ -384,6 +384,13 @@ body[data-screen="home"] #tb-home { visibility: hidden; }
 .env-caption small { color: var(--muted); font-size: .82rem; font-weight: 300; }
 
 .foot { margin-top: 30px; color: var(--muted); font-size: .9rem; opacity: .8; }
+.foot-heart { display: inline-block; padding: 8px 6px; margin: -8px -6px; }
+/* the easter eggs (five quick taps): no double-tap zoom, no selection, a small pulse per tap */
+.foot-heart, .egg, .call-avatar { cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.foot-heart.egg-tap, .egg.egg-tap { animation: eggTap .3s ease; }
+@keyframes eggTap { 50% { transform: scale(1.06); } }
+.foot-heart.egg-tap { animation-name: eggTapBig; }
+@keyframes eggTapBig { 50% { transform: scale(1.45); } }
 
 /* home tiles */
 .home-tiles { display: grid; gap: 12px; max-width: 460px; margin: 4px auto 0; text-align: start; }
@@ -419,55 +426,6 @@ body[data-screen="home"] #tb-home { visibility: hidden; }
 .tile-main .tile-go { color: #fff; }
 @media (hover: hover) and (pointer: fine) { .tile:hover { transform: translateY(-3px); border-color: rgba(246, 201, 122, .55); } }
 
-/* reasons: the jar and the note */
-.jar {
-  position: relative; display: block;
-  width: 180px; height: 220px;
-  margin: 8px auto 20px; padding: 0;
-  border: 0; background: none;
-  cursor: pointer;
-  animation: bob 5s ease-in-out infinite;
-}
-.jar span { position: absolute; display: block; }
-.jar-lid { top: 0; left: 50%; z-index: 3; width: 108px; height: 26px; margin-left: -54px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #f6c97a, #c98a3a); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15); }
-.jar-neck { top: 22px; left: 50%; z-index: 2; width: 98px; height: 16px; margin-left: -49px; border: 2px solid rgba(255, 230, 240, .5); border-top: 0; background: rgba(255, 255, 255, .16); }
-.jar-body {
-  top: 36px; left: 0; right: 0; bottom: 0;
-  overflow: hidden;
-  border-radius: 34px 34px 42px 42px;
-  border: 2px solid rgba(255, 230, 240, .55);
-  background: linear-gradient(90deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .22) 30%, rgba(255, 255, 255, .07) 62%, rgba(255, 255, 255, .15));
-  box-shadow: inset 0 -14px 30px rgba(255, 92, 138, .25), 0 20px 40px rgba(0, 0, 0, .35);
-}
-.jar-notes { inset: 0; }
-.jar-notes i { position: absolute; width: 26px; height: 16px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
-.jar-shine { top: 12px; left: 16px; width: 14px; height: 70%; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
-.jar-label { left: 50%; top: 60%; z-index: 3; transform: translate(-50%, -50%); font-size: 2.2rem; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .3)); }
-.jar.shake { animation: jarShake .6s ease; }
-@keyframes jarShake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
-.reason-note {
-  position: relative;
-  max-width: 420px;
-  margin: 0 auto 18px;
-  padding: 26px 24px 22px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #fffbf5, #fff1e4);
-  color: var(--ink);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
-  transform: rotate(-1.5deg);
-}
-.reason-note::before { content: ""; position: absolute; top: -12px; left: 50%; width: 90px; height: 24px; margin-left: -45px; border-radius: 3px; background: rgba(255, 143, 176, .55); transform: rotate(-3deg); }
-.reason-note.pop { animation: notePop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes notePop { from { opacity: 0; transform: translateY(-120px) scale(.3) rotate(-25deg); } to { opacity: 1; transform: rotate(-1.5deg); } }
-.reason-num { margin-bottom: 6px; color: var(--rose-3); font-family: var(--f-hand); font-size: 1.7rem; font-weight: 700; line-height: 1; }
-.reason-text { margin: 0; font-family: var(--f-note); font-size: clamp(1.2rem, 5vw, 1.45rem); line-height: 1.7; }
-.reasons-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
-.reasons-count { color: var(--muted); font-size: .95rem; }
-.reasons-all { max-width: 460px; margin: 6px auto 0; color: var(--text); text-align: start; }
-.reasons-all summary { color: var(--gold); font-weight: 600; text-align: center; list-style: none; cursor: pointer; }
-.reasons-all summary::-webkit-details-marker { display: none; }
-.reasons-all ol { margin: 12px 0 0; padding-inline-start: 1.4em; font-family: var(--f-note); line-height: 1.7; }
-.reasons-all li { margin-bottom: 6px; }
 
 /* our year: a story, one moment per screen */
 .screen-year { padding: 0; min-height: 0; animation: none; }
@@ -1141,7 +1099,6 @@ body.locked main, body.locked .topbar { visibility: hidden; }
 .lock-badge svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .lock-title { margin: 0; font-family: var(--f-hand); font-size: clamp(2.3rem, 10vw, 2.9rem); font-weight: 700; line-height: 1.1; color: var(--blush); }
 .lock-sub { margin: 6px 0 0; color: var(--muted); font-size: 1.02rem; line-height: 1.5; }
-.lock-sub2 { display: block; margin-top: 4px; color: rgba(255, 255, 255, .6); font-size: .9rem; }
 .lock-number { height: 52px; margin: 16px 0 0; display: flex; align-items: center; justify-content: center; font-size: 2.15rem; font-weight: 300; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
 .lock-number .ph { color: rgba(255, 255, 255, .32); font-size: 1.05rem; letter-spacing: 0; }
 .lock-number .caret { display: inline-block; width: 2px; height: 1.05em; margin-inline-start: 3px; background: var(--rose); animation: caretBlink 1s steps(1) infinite; }
@@ -1247,6 +1204,19 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 @keyframes sheetPrev { from { transform: perspective(1700px) rotate(-.6deg) rotateY(0deg); } to { transform: perspective(1700px) rotate(-.6deg) rotateY(-96deg); opacity: .35; } }
 @keyframes sheetShade { to { opacity: 1; } }
 
+/* the lock's opening line, alone, before the riddles */
+.lock-intro { width: min(100%, 360px); cursor: default; }
+.lock-intro-heart { width: 78px; height: 73px; margin: 0 auto 20px; color: var(--rose); filter: drop-shadow(0 0 24px rgba(255, 92, 138, .85)); animation: introHeart 1s cubic-bezier(.2, .9, .3, 1.3) both, beat 1.7s 1s ease-in-out infinite; }
+.lock-intro-heart svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+@keyframes introHeart { from { opacity: 0; transform: scale(.3); } }
+.lock-intro .lock-title { font-size: clamp(2.7rem, 12.5vw, 3.4rem); animation: fadeUp .9s .35s ease both; }
+.lock-intro-line { margin: 22px 0 0; color: var(--blush); font-size: clamp(1.22rem, 5.6vw, 1.45rem); line-height: 1.55; }
+.lock-intro-line span { display: block; animation: fadeUp .9s ease both; }
+.lock-intro-line span:first-child { animation-delay: 1.2s; }
+.lock-intro-line span:last-child { margin-top: 4px; color: #fff; font-weight: 700; animation-delay: 2.3s; }
+.lock-intro.out { animation: lockIntroOut .5s ease forwards; }
+@keyframes lockIntroOut { to { opacity: 0; transform: translateY(-16px); } }
+
 /* the lock's riddles */
 .lock-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 34px; max-width: 330px; margin: 14px auto 4px; transition: opacity .6s ease; }
 .lock-tray.gone { opacity: 0; }
@@ -1301,7 +1271,6 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 @container lock (max-height: 820px) {
   .lock-title { font-size: 2.1rem; }
   .lock-sub { font-size: .95rem; line-height: 1.4; }
-  .lock-sub2 { margin-top: 2px; font-size: .84rem; }
   .lock-tray { min-height: 30px; margin: 10px auto 2px; }
   .chip { min-width: 27px; height: 30px; font-size: 1.05rem; }
   .riddle-q { min-height: 2.8em; font-size: 1.08rem; line-height: 1.4; }
@@ -1320,8 +1289,8 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 @container lock (max-height: 700px) { .lock-badge { display: none; } }
 /* very short (a small iPhone in Safari): the line under the title becomes the title */
 @container lock (max-height: 560px) {
-  .lock-title, .lock-sub2 { display: none; }
-  .lock-sub { margin-top: 0; color: var(--blush); font-size: 1.02rem; font-weight: 600; }
+  .lock-title { font-size: 1.75rem; }
+  .lock-sub { font-size: .9rem; }
   .lock-tray { margin: 8px auto 0; }
   .riddle-q { font-size: 1.02rem; }
   .riddle-ans i { width: 40px; height: 44px; font-size: 1.5rem; }

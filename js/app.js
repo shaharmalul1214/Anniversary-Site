@@ -20,6 +20,21 @@
     return a;
   };
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  // the easter eggs: five quick taps on an element (each tap gives it a little pulse)
+  function onFiveTaps(el, fn) {
+    if (!el) return;
+    let taps = 0;
+    let timer = 0;
+    el.addEventListener("click", () => {
+      taps++;
+      clearTimeout(timer);
+      timer = setTimeout(() => { taps = 0; }, 1500);
+      el.classList.remove("egg-tap");
+      void el.offsetWidth;
+      el.classList.add("egg-tap");
+      if (taps >= 5) { taps = 0; fn(); }
+    });
+  }
   // internal difficulty from data.js (1 easy, 2 medium, 3 hard; missing = medium). Never shown, only used for order:
   // mostly easy questions first and the deeper ones toward the end, with a little mixing so it never feels mechanical
   const level = (d) => (d === 1 || d === 3 ? d : 2);
@@ -1212,81 +1227,6 @@
   })();
 
   /* =====================================================================
-     סיבות לאהוב אותך: a jar of notes, one reason per tap
-     ===================================================================== */
-  const Reasons = (() => {
-    const KEY = "ann.reasons.v1";
-    let order = [];
-    let pos = 0;
-    let ready = false;
-    const list = () => (Array.isArray(window.REASONS) ? window.REASONS : []).filter(Boolean);
-    const save = () => store.set(KEY, { order, pos, n: list().length });
-
-    function load() {
-      const n = list().length;
-      const saved = store.get(KEY, null);
-      if (saved && Array.isArray(saved.order) && saved.n === n && saved.order.length === n) {
-        order = saved.order;
-        pos = Math.min(Math.max(0, Number(saved.pos) || 0), n);
-      } else {
-        order = shuffle(list().map((_, k) => k));
-        pos = 0;
-      }
-      ready = true;
-    }
-
-    function fillJar() {
-      const box = $("#jar-notes");
-      if (box.childElementCount) return;
-      const colors = ["#ffd1dc", "#ffe7b0", "#ffc2d4", "#fff3e8", "#f9b8c9", "#ffd9a8", "#ffe0ec"];
-      for (let k = 0; k < 24; k++) {
-        const n = document.createElement("i");
-        n.style.cssText = `right:${(6 + Math.random() * 72).toFixed(1)}%;bottom:${(3 + Math.random() * 56).toFixed(1)}%;` +
-          `transform:rotate(${(Math.random() * 90 - 45).toFixed(0)}deg);background:${colors[k % colors.length]}`;
-        box.appendChild(n);
-      }
-    }
-
-    function paint(animate) {
-      const all = list();
-      const done = pos >= all.length;
-      $("#reasons-count").textContent = done ? `כל ${all.length} הסיבות נפתחו 💕` : `נפתחו ${pos} מתוך ${all.length}`;
-      $("#reasons-more").textContent = pos === 0 ? "לשלוף סיבה 💌" : done ? "לערבב ולהתחיל מחדש 🔀" : "עוד סיבה 💌";
-      const note = $("#reason-note");
-      note.hidden = !pos;
-      if (pos) {
-        $("#reason-num").textContent = `סיבה מספר ${pos}`;
-        $("#reason-text").textContent = all[order[pos - 1]];
-        if (animate && !reduceMotion) { note.classList.remove("pop"); void note.offsetWidth; note.classList.add("pop"); }
-      }
-      $("#reasons-all").hidden = pos < 2;
-      $("#reasons-all-sum").textContent = `כל הסיבות שנפתחו (${pos})`;
-      $("#reasons-list").innerHTML = order.slice(0, pos).map((k) => `<li>${esc(all[k])}</li>`).join("");
-    }
-
-    function draw() {
-      const all = list();
-      if (!all.length) return;
-      if (pos >= all.length) { order = shuffle(all.map((_, k) => k)); pos = 0; save(); paint(false); Sound.soft(); return; }
-      pos++;
-      save();
-      const jar = $("#jar");
-      jar.classList.remove("shake");
-      void jar.offsetWidth;
-      jar.classList.add("shake");
-      Sound.flip();
-      setTimeout(() => { paint(true); Sound.soft(); burstFrom($("#reason-note"), 12); }, reduceMotion ? 0 : 280);
-    }
-
-    function init() {
-      $("#jar").addEventListener("click", draw);
-      $("#reasons-more").addEventListener("click", draw);
-    }
-    function enter() { if (!ready) load(); fillJar(); paint(false); }
-    return { init, enter, has: () => list().length > 0 };
-  })();
-
-  /* =====================================================================
      השנה שלנו: the year as a story, one moment per screen
      (tap or swipe to move on; tap a photo to see it whole)
      ===================================================================== */
@@ -1658,7 +1598,6 @@
     game: $("#screen-game"),
     cards: $("#screen-cards"),
     match: $("#screen-match"),
-    reasons: $("#screen-reasons"),
     year: $("#screen-year"),
   };
   function route() {
@@ -1669,7 +1608,6 @@
     scrollTop();
     if (key === "cards") Cards.enter();
     if (key === "match") Match.enter();
-    if (key === "reasons") Reasons.enter();
     if (key === "year") Year.enter();
     if (key === "game") {
       [["#cards-resume-badge", Cards.summary()], ["#match-resume-badge", Match.summary()]].forEach(([sel, text]) => {
@@ -2036,20 +1974,72 @@
       show(order.find((i) => solved[i] == null));
     }
 
+    // forget the key and the solved riddles on this device, so the lock starts over
+    function reset() {
+      window.Vault.forget();
+      try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
+    }
+
+    // the opening line alone on the screen, then the riddles come in (a tap moves on sooner)
+    function intro() {
+      const box = $("#lock-intro");
+      const dial = $("#lock-dial");
+      box.hidden = false;
+      dial.hidden = true;
+      let gone = false;
+      let timer = 0;
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        clearTimeout(timer);
+        box.classList.add("out");
+        setTimeout(() => { box.hidden = true; dial.hidden = false; }, reduceMotion ? 0 : 500);
+      };
+      timer = setTimeout(go, reduceMotion ? 3500 : 5400);
+      box.addEventListener("click", () => { wakeAudio(); go(); });
+    }
+
+    // the way out if we get stuck: five quick taps on the title (or on the heart during the call) open the site.
+    // The answers aren't stored anywhere, but each is a digit or two, so their hashes give them away in a moment.
+    let skipping = false;
+    async function skip() {
+      if (skipping || !window.confirm("לדלג על הנעילה ולהיכנס?")) return;
+      skipping = true;
+      try {
+        const parts = [];
+        for (let i = 0; i < riddles.length; i++) {
+          let found = solved[i] != null ? String(solved[i]) : null;
+          const n = Number(riddles[i].n) || 1;
+          for (let v = 0; found == null && n <= 3 && v < Math.pow(10, n); v++) {
+            const guess = String(v).padStart(n, "0");
+            if (await window.Vault.check(i, guess)) found = guess;
+          }
+          if (found == null) return;
+          parts.push(found);
+        }
+        const content = await window.Vault.unlock(parts.join(""));
+        if (!content) return;
+        try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
+        open(content, true);
+      } finally {
+        skipping = false;
+      }
+    }
+
     async function start(onOpen) {
       done = onOpen;
       document.body.classList.add("locked");
-      if (/[?&]lock\b/.test(location.search)) { // ?lock shows the riddles again on this device
-        window.Vault.forget();
-        try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
-      }
+      if (/[?&]lock\b/.test(location.search)) reset(); // ?lock shows the riddles again on this device
       const again = await window.Vault.resume(); // opened before on this device
       if (again) { open(again, false); return; }
       build();
+      onFiveTaps($("#lock-title"), skip);
+      onFiveTaps($(".call-avatar"), skip);
       $("#lock").hidden = false;
+      if (!solvedOrder.length) intro(); // the first time; after a reload in the middle, straight back to the riddles
     }
 
-    return { start };
+    return { start, reset };
   })();
 
   /* ---------- the first look after the lock opens: the home page arrives in a sequence ---------- */
@@ -2061,13 +2051,22 @@
     setTimeout(() => document.body.classList.remove("intro"), 4300);
   }
 
+  // an easter egg for testing the lock again: five quick taps on the ♥ at the bottom of the home page
+  function initRelock() {
+    if (!(window.Vault && window.Vault.present)) return;
+    onFiveTaps($("#foot-heart"), () => {
+      if (!window.confirm("לחזור למסך הנעילה?")) return;
+      Lock.reset();
+      location.replace(location.pathname); // without the ?query and #route: straight to the lock
+    });
+  }
+
   // the private content comes from the vault; the rest of the site starts once it is open
   function boot(content, fresh) {
     if (content) {
       SITE.letter = content.letter || null;
       window.TIMELINE = content.timeline || [];
       window.YEAR_COVER = content.cover || [];
-      window.REASONS = content.reasons || [];
       Vault.photos(); // decrypt the photos in the background; the story waits for them if needed
     }
     document.body.classList.remove("locked");
@@ -2076,10 +2075,9 @@
     initTopbar();
     initMusic();
     Cards.init();
-    Reasons.init();
     Year.init();
     $("#tile-year").hidden = !Year.has();
-    $("#tile-reasons").hidden = !Reasons.has();
+    initRelock();
     window.addEventListener("hashchange", route);
     route();
     if (fresh) intro();

@@ -23,15 +23,15 @@ The public text is in `js/data.js` (the private parts are in `private/`, see bel
 
 ## Private content and the lock
 
-The letter, "השנה שלנו" with its photos, and "סיבות לאהוב אותך" are not in the public files. Their source is in `private/`, which git ignores:
+The letter and "השנה שלנו" with its photos are not in the public files. Their source is in `private/`, which git ignores:
 
-- `private/personal.json`: `letter` (greeting, body, signature; in the body "---" starts a new page, "> " a big quote, "- " a list line, `**bold**` and `*highlight*`), `timeline` (`{ date, title, text, photos: ["photos/…jpg"] }` in date order; a last moment without photos becomes the heart of photos), `cover` (up to three photos for the story's cover), `reasons`, `riddles` and `voices`.
+- `private/personal.json`: `letter` (greeting, body, signature; in the body "---" starts a new page, "> " a big quote, "- " a list line, `**bold**` and `*highlight*`), `timeline` (`{ date, title, text, photos: ["photos/…jpg"] }` in date order; a last moment without photos becomes the heart of photos), `cover` (up to three photos for the story's cover), `riddles` and `voices`.
 - `private/photos/`: the year's photos (about 1600px on the long side is plenty; they are never cropped).
 - `private/voice/` (optional): `who.m4a` says "מי זאת?" on the call screen, `welcome.m4a` plays when the site opens. They play through a phone-line filter.
 
 After any change there, run `python3 tools/vault.py` (it needs `pip install cryptography`). It asks for the code, or reads it from `VAULT_KEY`, and encrypts everything into `vault/` (AES-GCM, with the key derived from the code by PBKDF2). Commit `vault/`. The code itself is never stored anywhere.
 
-The lock: each riddle opens part of the code. Riddles are listed in the code's order, and `n` says how many digits each one opens, so the answers come from the code itself and aren't written anywhere. On screen the riddles come in random order (`right`, `wrong` and `hint` are its lines; the hint appears after two misses). Then the digits line up and dial, a call comes in, and the name is typed on an old-phone keypad. Only salted hashes of the answers are published: this keeps out casual visitors, but someone determined who reads the code could still guess the digits one riddle at a time. Add `?lock` to the address to forget the key on that device and see the lock again.
+The lock: each riddle opens part of the code. Riddles are listed in the code's order, and `n` says how many digits each one opens, so the answers come from the code itself and aren't written anywhere. On screen the riddles come in random order (`right`, `wrong` and `hint` are its lines; the hint appears after two misses). Then the digits line up and dial, a call comes in, and the name is typed on an old-phone keypad. Only salted hashes of the answers are published: this keeps out casual visitors, but someone determined who reads the code could still guess the digits one riddle at a time. The first time, the opening line shows alone before the riddles. Add `?lock` to the address, or tap the ♥ at the bottom of the home page five times quickly, to forget the key on that device and see the lock again. If you get stuck, five quick taps on the title "רגע, לפני שנכנסים…" (or on the heart during the call) skip the lock.
 
 ## Background music
 
@@ -39,7 +39,7 @@ The lock: each riddle opens part of the code. Riddles are listed in the code's o
 
 ## Reviewing the questions
 
-Open `review.html` (it isn't linked from the site). Part 1 collects what only you can write: changes to the letter, the reasons, the year's moments with the file names of their photos, and any other notes. The photo files themselves go in `private/photos/`. Part 2 has 👍 / 👎 / ✏️ for every question, prize and punishment; the match questions also get a difficulty (קל / בינוני / קשה / 🤷), and each list has a box for new ones. Everything is saved in that browser, and "העתקת הכול" copies one summary to paste back into the chat. "איפוס סימונים" clears only part 2. The file can be deleted before publishing.
+Open `review.html` (it isn't linked from the site). Part 1 collects what only you can write: changes to the letter, the year's moments with the file names of their photos, and any other notes. The photo files themselves go in `private/photos/`. Part 2 has 👍 / 👎 / ✏️ for every question, prize and punishment; the match questions also get a difficulty (קל / בינוני / קשה / 🤷), and each list has a box for new ones. Everything is saved in that browser, and "העתקת הכול" copies one summary to paste back into the chat. "איפוס סימונים" clears only part 2. The file can be deleted before publishing.
 
 ## Notes
 

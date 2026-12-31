@@ -36,10 +36,15 @@
 
   <!-- ============ The lock: riddles open the pieces of a code; then a call ============ -->
   <div class="lock" id="lock" hidden>
+    <div class="lock-intro" id="lock-intro" hidden>
+      <div class="lock-intro-heart" aria-hidden="true"><svg viewBox="0 0 32 30"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
+      <h1 class="lock-title">רגע, לפני שנכנסים…</h1>
+      <p class="lock-intro-line"><span>לא כל אחת יכולה להיכנס לכאן.</span><span>רק מי שתוכיח שהיא אהבת חיי ❤️</span></p>
+    </div>
     <div class="lock-dial" id="lock-dial">
       <div class="lock-badge" aria-hidden="true"><svg viewBox="0 0 32 30"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
-      <h1 class="lock-title">רגע, לפני שנכנסים…</h1>
-      <p class="lock-sub" id="lock-sub">לא כל אחת יכולה להיכנס לכאן.<br>רק מי שתוכיח שהיא אהבת חיי ❤️<span class="lock-sub2">כל תשובה נכונה פותחת ספרה בקוד 🔐</span></p>
+      <h2 class="lock-title egg" id="lock-title">רגע, לפני שנכנסים…</h2>
+      <p class="lock-sub" id="lock-sub">כל תשובה נכונה פותחת ספרה בקוד 🔐</p>
       <div class="lock-tray" id="lock-tray" dir="ltr" aria-label="הספרות שכבר נפתחו"></div>
       <div class="riddle" id="riddle">
         <p class="riddle-q" id="riddle-q"></p>
@@ -118,18 +123,13 @@
             <span class="tile-text"><b>השנה שלנו</b><small>הרגעים שעשו לנו את השנה</small></span>
             <span class="tile-go" aria-hidden="true">←</span>
           </a>
-          <a class="tile" href="#/reasons" id="tile-reasons">
-            <span class="tile-icon" aria-hidden="true">💝</span>
-            <span class="tile-text"><b>סיבות לאהוב אותך</b><small>פתק אחד בכל פעם</small></span>
-            <span class="tile-go" aria-hidden="true">←</span>
-          </a>
           <a class="tile tile-main shimmer" href="#/game">
             <span class="tile-icon" aria-hidden="true">🎲</span>
             <span class="tile-text"><b>המשחק שלנו</b><small>שני מצבים, הרבה אהבה</small></span>
             <span class="tile-go" aria-hidden="true">←</span>
           </a>
         </nav>
-        <footer class="foot">עשוי מאהבה, במיוחד בשבילך <span aria-hidden="true">♥</span></footer>
+        <footer class="foot">עשוי מאהבה, במיוחד בשבילך <span class="foot-heart" id="foot-heart" aria-hidden="true">♥</span></footer>
       </div>
     </section>
 
@@ -145,34 +145,6 @@
           <span class="st-hint" id="st-hint"></span>
           <button type="button" class="st-btn" id="st-next" data-st="next" aria-label="הרגע הבא">←</button>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ Reasons ============ -->
-    <section class="screen" id="screen-reasons" hidden aria-labelledby="reasons-title">
-      <div class="wrap page narrow">
-        <div class="kicker">✦ באהבה ✦</div>
-        <h2 class="page-title" id="reasons-title">סיבות לאהוב אותך</h2>
-        <p class="page-sub">לחיצה על הצנצנת שולפת פתק</p>
-        <button type="button" class="jar" id="jar" aria-label="לשלוף סיבה מהצנצנת">
-          <span class="jar-lid"></span>
-          <span class="jar-neck"></span>
-          <span class="jar-body"><span class="jar-notes" id="jar-notes"></span><span class="jar-shine"></span></span>
-          <span class="jar-label">💝</span>
-        </button>
-        <div class="reason-note" id="reason-note" hidden aria-live="polite">
-          <div class="reason-num" id="reason-num"></div>
-          <p class="reason-text" id="reason-text"></p>
-        </div>
-        <div class="reasons-actions">
-          <button type="button" class="btn btn-primary" id="reasons-more">לשלוף סיבה 💌</button>
-          <div class="reasons-count" id="reasons-count"></div>
-        </div>
-        <details class="reasons-all" id="reasons-all" hidden>
-          <summary id="reasons-all-sum"></summary>
-          <ol id="reasons-list"></ol>
-        </details>
-        <a class="back-link" href="#/">→ חזרה לעמוד הראשי</a>
       </div>
     </section>
 

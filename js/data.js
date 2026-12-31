@@ -13,7 +13,7 @@ window.SITE = {
   title: "שנה ראשונה ביחד",
   subtitle: "365 ימים, אינספור חיוכים ואהבה אחת גדולה"
 
-  // The letter, the year's moments, the story cover and the reasons are private: they live
+  // The letter, the year's moments and the story cover are private: they live
   // encrypted in vault/ (plain source: private/personal.json, built by tools/vault.py).
 };
 
@@ -284,7 +284,7 @@ window.FINAL_TIERS = [
 ];
 
 /* ---------------------------------------------------------------------
-   "סיבות לאהוב אותך", "השנה שלנו" and the letter are not here on purpose: the site is public,
+   "השנה שלנו" and the letter are not here on purpose: the site is public,
    so they are encrypted into vault/ and open only with the code. To change them, edit
    private/personal.json (and private/photos/), then run:  python3 tools/vault.py
    --------------------------------------------------------------------- */

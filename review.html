@@ -132,7 +132,7 @@
       <div class="kicker">✦ דף עבודה, לא מקושר מהאתר ✦</div>
       <h1>כל מה שצריך ממך</h1>
       <ul class="rv-how">
-        <li><b>חלק א׳, להשלים:</b> המכתב, הסיבות לאהוב אותה, ורגעים ותמונות מהשנה. שום שדה לא חובה; מה שלא מולא נשאר באתר כמו שהוא עכשיו.</li>
+        <li><b>חלק א׳, להשלים:</b> המכתב, ורגעים ותמונות מהשנה. שום שדה לא חובה; מה שלא מולא נשאר באתר כמו שהוא עכשיו.</li>
         <li><b>חלק ב׳, לסמן:</b> לכל שורה 👍 להשאיר · 👎 להוריד · ✏️ הערה או ניסוח אחר. לשאלות של "באותו ראש?" יש גם רמת קושי (קל, בינוני, קשה, או 🤷 אין לי מושג). היא לא מוצגת במשחק, רק קובעת את הסדר: מתחילים בקלות ומעמיקים. מה שלא מדורג נשאר עם הדירוג שלי.</li>
         <li>בסוף כל רשימה בחלק ב׳ יש מקום לשאלות ורעיונות משלכם.</li>
         <li>הכול נשמר לבד בדפדפן הזה, אפשר לעצור ולחזור. בסיום: "העתקת הכול" והדבקה בצ'אט, הכול בפעם אחת.</li>
@@ -181,8 +181,8 @@
     });
     save();
 
-    /* ---- part 1: what only you can write (letter, reasons, moments) ---- */
-    const INFO = (state.info = Object.assign({ reasons: "", notes: "" }, state.info));
+    /* ---- part 1: what only you can write (letter, moments) ---- */
+    const INFO = (state.info = Object.assign({ notes: "" }, state.info));
     INFO.letter = Object.assign({ greeting: "", body: "", signature: "" }, INFO.letter);
     if (!Array.isArray(INFO.moments)) {
       // start from what the site shows now, so those moments can be edited too
@@ -199,7 +199,6 @@
     const thumbs = {}; // photo name → preview, for this visit only (the browser can't keep the files)
     const FILL = [
       { id: "letter", chip: "המכתב", done: () => splitLines(INFO.letter.body).length > 0 },
-      { id: "reasons", chip: "סיבות", done: () => splitLines(INFO.reasons).length > 0 },
       { id: "year", chip: "השנה שלנו", done: () => !!INFO.yearTouched },
       { id: "notes", chip: "עוד", done: () => !!String(INFO.notes).trim() },
     ];
@@ -244,11 +243,6 @@
           ${field("המכתב עצמו (כל פסקה בשורה משלה)", "letter.body", { rows: 10 })}
           ${field("חתימה", "letter.signature", { rows: 2, ph: "שלך, תמיד,\nשחר" })}
         </section>
-        <section class="rv-sec" id="sec-reasons">
-          <div class="rv-sec-head"><h2>💕 סיבות לאהוב אותך</h2>${Array.isArray(window.REASONS) && window.REASONS.length ? '<button type="button" class="btn btn-ghost btn-sm" id="rv-samples">לטעון את הדוגמאות שלי</button>' : ""}</div>
-          <p class="rv-sub">כל סיבה נכנסת לפתק משלה בצנצנת, כמה שרוצים. מה שייכתב כאן יחליף את הדוגמאות שלי.</p>
-          ${field("סיבה בכל שורה", "reasons", { rows: 10, ph: "הצחוק שלך\nאיך שאת מסתכלת עליי…" })}
-        </section>
         <section class="rv-sec" id="sec-year">
           <div class="rv-sec-head"><h2>📸 השנה שלנו</h2></div>
           <p class="rv-sub">רגעים מהשנה: תאריך, כותרת, משפט ותמונות. הסדר לא משנה, אסדר לפי התאריכים. אפשר לשנות גם את שני הרגעים שכבר יש.</p>
@@ -286,11 +280,6 @@
         if (!L || ((cur.greeting || cur.body || cur.signature) && !window.confirm("להחליף את מה שכבר כתוב כאן במכתב שבאתר?"))) return true;
         INFO.letter = { greeting: L.greeting || "", body: (L.body || []).join("\n\n"), signature: L.signature || "" };
         $$('[data-info^="letter."]').forEach((el) => { el.value = getInfo(el.dataset.info); });
-      } else if (t.closest("#rv-samples")) {
-        const have = splitLines(INFO.reasons);
-        const add = (Array.isArray(window.REASONS) ? window.REASONS : []).filter((r) => !have.includes(r));
-        INFO.reasons = have.concat(add).join("\n");
-        $('[data-info="reasons"]').value = INFO.reasons;
       } else if (t.closest("#rv-add-moment")) {
         INFO.moments.push({ date: "", title: "", text: "", photos: [] });
         INFO.yearTouched = true;
@@ -329,11 +318,6 @@
         body.forEach((p) => out.push(`¶ ${p}`));
         if (L.signature.trim()) out.push(`חתימה: ${one(L.signature)}`);
       }
-      out.push("");
-      const R = splitLines(INFO.reasons);
-      out.push(`== 💕 סיבות לאהוב אותך${R.length ? ` (${R.length})` : ""} ==`);
-      if (R.length) R.forEach((r) => out.push(`• ${r}`));
-      else out.push("(עוד לא מולא)");
       out.push("");
       const M = INFO.moments.filter((m) => String(m.date).trim() || String(m.title).trim() || String(m.text).trim() || (m.photos || []).length);
       out.push(`== 📸 השנה שלנו${INFO.yearTouched && M.length ? ` (${M.length})` : ""} ==`);
@@ -559,7 +543,7 @@
     });
 
     $("#rv-reset").addEventListener("click", () => {
-      if (!window.confirm("למחוק את כל הסימונים וההערות על השאלות? המכתב, הסיבות והרגעים נשארים.")) return;
+      if (!window.confirm("למחוק את כל הסימונים וההערות על השאלות? המכתב והרגעים נשארים.")) return;
       state = { marks: {}, extra: {}, info: INFO };
       save();
       render();
