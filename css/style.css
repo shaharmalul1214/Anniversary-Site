@@ -394,7 +394,7 @@ body[data-screen="home"] #tb-home { visibility: hidden; }
 
 /* home tiles */
 .home-tiles { display: grid; gap: 12px; max-width: 460px; margin: 4px auto 0; text-align: start; }
-@media (min-width: 900px) { .home-tiles { max-width: 820px; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .home-tiles { max-width: 720px; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tile {
   position: relative; overflow: hidden;
   display: flex; align-items: center; gap: 14px;
