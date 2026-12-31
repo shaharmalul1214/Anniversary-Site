@@ -4,7 +4,7 @@
     python3 tools/vault.py            # asks for the code (the phone number)
     VAULT_KEY=05xxxxxxxx python3 tools/vault.py
 
-Reads private/personal.json (letter, timeline, cover) and the photos it mentions from
+Reads private/personal.json (letter, timeline, cover, collage) and the photos it mentions from
 private/photos/, and writes:
     vault/data.js   the encrypted content plus the photo list (sizes, ids)
     vault/pNN.js    one encrypted photo per file, loaded only when needed
@@ -100,7 +100,7 @@ def main():
         for p in (item.get("photos") or []) + ([item["photo"]] if item.get("photo") else []):
             if p not in paths:
                 paths.append(p)
-    for p in personal.get("cover", []):
+    for p in personal.get("cover", []) + personal.get("collage", []):
         if p not in paths:
             paths.append(p)
     ids = dict(cache.get("ids", {}))
@@ -163,7 +163,7 @@ def main():
         if f.name not in keep:
             f.unlink()
 
-    content = {k: personal.get(k) for k in ("letter", "timeline", "cover")}
+    content = {k: personal.get(k) for k in ("letter", "timeline", "cover", "heartSkip", "collage")}
     content["photos"] = manifest
     content["voices"] = voices
     payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

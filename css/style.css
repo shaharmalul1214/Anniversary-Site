@@ -470,7 +470,7 @@ body[data-screen="year"] { overflow: hidden; }
 .st-slide.out { animation: stOut .45s ease forwards; pointer-events: none; }
 .st-head { flex: none; }
 .st-date { display: inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(246, 201, 122, .22); color: var(--gold); font-size: .9rem; font-weight: 700; }
-.st-title { margin: 8px 0 0; font-family: var(--f-display); font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.2; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
+.st-title { margin: 8px 0 0; font-family: var(--f-display); font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.2; text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
 .st-sub { margin: 8px 0 0; color: var(--blush); font-size: 1.08rem; }
 /* photos keep their own shape: the frame is sized from the space left (cq units) and the photo's ratio */
 .st-photos { flex: 1 1 0; min-height: 140px; width: 100%; container-type: size; display: grid; place-items: center; }
@@ -497,7 +497,12 @@ body[data-screen="year"] { overflow: hidden; }
 .st-slide.nophoto { justify-content: center; gap: 18px; }
 .st-slide.nophoto .st-head::before { content: "❤"; display: block; margin-bottom: 8px; color: var(--rose); font-size: 2.6rem; line-height: 1; text-shadow: 0 0 26px rgba(255, 92, 138, .85); animation: stBeat 1.6s ease-in-out infinite; }
 .st-slide.nophoto .st-title { font-size: clamp(2rem, 9vw, 2.8rem); }
-.st-slide.nophoto .st-text { max-height: 50%; font-size: 1.2rem; }
+.st-slide.nophoto .st-text { flex: 0 1 auto; min-height: 0; max-height: none; font-size: 1.2rem; }
+.st-slide.nophoto.long { gap: 12px; }
+.st-slide.nophoto.long .st-head::before { margin-bottom: 4px; font-size: 2rem; }
+.st-slide.nophoto.long .st-title { font-size: clamp(1.6rem, 7vw, 2.1rem); }
+.st-slide.nophoto.long .st-text { font-size: 1.02rem; line-height: 1.5; }
+.st-slide.nophoto.long .st-text p + p { margin-top: 6px; }
 .st-cover { justify-content: space-between; }
 .st-cover .page-title { font-size: clamp(2.6rem, 12vw, 3.6rem); text-shadow: 0 4px 30px rgba(0, 0, 0, .5); }
 .st-start { flex: none; margin-bottom: 4px; }
@@ -1178,7 +1183,7 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 .hp {
   --ar: .75;
   position: absolute; left: var(--x); top: var(--y);
-  width: min(12cqw, 14cqh * var(--ar));
+  width: calc(min(12.2cqw, 13cqh) * var(--f, .87)); /* --f = √(width / height): every photo about the same size */
   padding: 2px 2px 7px;
   border-radius: 3px;
   background: #fffaf3;
@@ -1186,12 +1191,55 @@ body.intro .home-tiles { animation-delay: 2.4s; }
   transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
 }
 .hp img { display: block; width: 100%; height: auto; border-radius: 1px; }
-.st-slide.in .hp { animation: hpIn 1.1s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(.3s + var(--i) * .06s); }
+.st-slide.in .hp { animation: hpIn 1.1s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(.3s + var(--i) * .09s); }
 @keyframes hpIn { from { left: 50%; top: 46%; opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(.15); } }
-.st-heart-title { position: absolute; left: 50%; top: 47%; width: 54%; transform: translate(-50%, -50%); text-align: center; }
-.st-heart-title .st-title { font-size: clamp(1.45rem, 6.6vw, 2rem); }
+.st-heart-title { position: absolute; left: 50%; top: 49%; width: 54%; transform: translate(-50%, -50%); text-align: center; }
+.st-heart-title .st-title { margin: 0; font-size: clamp(1.45rem, 6.6vw, 2rem); }
 .st-slide.in .st-heart-title { animation: heartTitleIn .9s 1.5s ease backwards; }
 @keyframes heartTitleIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } }
+/* ...and more photos of us pop up in the background, around the heart, and fade away */
+.st-pops { position: absolute; inset: 0; container-type: size; transition: opacity .5s ease; }
+.st-pops.off { opacity: 0; }
+.bp {
+  --ar: .75; --rot: 0deg;
+  position: absolute; left: var(--x); top: var(--y);
+  width: min(30cqw, 200px, (22cqh - 18px) * var(--ar) + 8px);
+  padding: 4px 4px 14px;
+  border-radius: 3px;
+  background: #fffaf3;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .5);
+  opacity: 0;
+  filter: blur(1px) brightness(.85);
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  animation: bpLife 5.4s ease-in-out forwards;
+}
+.bp img { display: block; width: 100%; height: auto; border-radius: 2px; }
+@keyframes bpLife {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--rot) - 12deg)) scale(.45); }
+  15% { opacity: .62; transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); }
+  78% { opacity: .62; transform: translate(-50%, calc(-50% - 10px)) rotate(var(--rot)) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 24px)) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
+}
+
+/* the story's cover: a collage that keeps changing (one photo pops out, another pops in and develops) */
+.st-collage { position: relative; display: block; }
+.cp {
+  --ar: .75; --rot: 0deg;
+  position: absolute; left: var(--x); top: var(--y); z-index: var(--z, 1);
+  width: min(var(--w), (var(--h) - 22px) * var(--ar) + 10px);
+  padding: 5px 5px 16px;
+  border-radius: 3px;
+  background: #fffaf3;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+  transform: translate(-50%, -50%) rotate(var(--rot));
+}
+.cp img { display: block; width: 100%; height: auto; border-radius: 2px; -webkit-user-drag: none; pointer-events: none; }
+.st-slide.in .cp { animation: cpIn .8s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.2s + var(--pi) * .13s); }
+.st-slide.in .cp img { animation: cpDevelop 1.5s ease backwards; animation-delay: calc(.35s + var(--pi) * .13s); }
+.st-slide.in .cp.gone { animation: cpOut .65s ease forwards; }
+@keyframes cpIn { from { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--rot) - 14deg)) scale(.4); } }
+@keyframes cpOut { to { opacity: 0; transform: translate(-50%, calc(-50% - 16px)) rotate(calc(var(--rot) + 8deg)) scale(.8); } }
+@keyframes cpDevelop { from { opacity: 0; filter: sepia(.9) brightness(1.6) contrast(.6); } 35% { opacity: 1; } }
 .st-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--rose); font-size: 2.6rem; animation: beat 1.7s ease-in-out infinite; }
 
 /* turning a page of the letter: the old page lifts off the spine (on the right, like a Hebrew book) */

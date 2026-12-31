@@ -1239,9 +1239,24 @@
       const chosen = (Array.isArray(window.YEAR_COVER) ? window.YEAR_COVER : []).filter(Boolean);
       return (chosen.length ? chosen : items.flatMap(photosOf)).slice(0, 3);
     };
+    const extra = () => (Array.isArray(window.YEAR_COLLAGE) ? window.YEAR_COLLAGE : []).filter(Boolean);
+    // every photo of the two of us, for the cover's collage, the heart and the photos that pop up behind it:
+    // the year's own (not the ones in heartSkip, such as screenshots, and not very tall ones) mixed with the extra ones
+    const ourPhotos = () => {
+      const skip = Array.isArray(window.YEAR_HEART_SKIP) ? window.YEAR_HEART_SKIP : [];
+      const all = [...new Set(items.flatMap(photosOf))].filter((src) => !skip.includes(src));
+      const own = all.filter((src) => ar(src) >= 0.5).length ? all.filter((src) => ar(src) >= 0.5) : all;
+      const more = extra().filter((src) => !own.includes(src));
+      const out = [];
+      for (let i = 0; i < Math.max(own.length, more.length); i++) {
+        if (own[i]) out.push(own[i]);
+        if (more[i]) out.push(more[i]);
+      }
+      return out;
+    };
     // text: a string (each new line starts a paragraph) or a list of paragraphs; *words* are bold
     const paras = (t) => (Array.isArray(t) ? t : String(t || "").split(/\n+/)).map((p) => String(p).trim()).filter(Boolean)
-      .map((p, i) => `<p style="--pi:${i}">${esc(p).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>")}</p>`).join("");
+      .map((p, i) => `<p style="--pi:${i}">${esc(p).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>").replace(/ ((?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\uFE0F\u200D])+)$/u, "\u00a0$1")}</p>`).join(""); // an emoji at the end never wraps alone
     // where each photo sits (x, y, rotation); the first one is on top
     const PILE = [[0, 0, -2], [-16, 8, 5], [14, 14, -6], [-8, 20, 8]];
     const ratio = {}; // photo → width / height, known once it has loaded
@@ -1273,7 +1288,7 @@
     };
 
     function preload() {
-      items.flatMap(photosOf).concat(coverPhotos()).forEach((src) => {
+      items.flatMap(photosOf).concat(coverPhotos(), extra()).forEach((src) => {
         if (ratio[src]) return;
         const known = vault() ? vault().ratio(src) : 0; // the vault knows every photo's size
         if (known) { ratio[src] = known; return; }
@@ -1288,16 +1303,93 @@
 
     // the last moment, when it has no photo of its own: the year's photos gather into a heart around it
     const isFinale = (k) => k >= 0 && k === items.length - 1 && !photosOf(items[k]).length && items.some((x) => photosOf(x).length);
+    // the heart's curve, x = 16 sin³t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t, from the dip at the top around:
+    // n places at equal steps of length along it (not of t, or they bunch up at the dip and the tip), the second half
+    // a mirror of the first; each with how level the curve runs there (1 along the top of a lobe, 0 down a side)
+    function heartSlots(n) {
+      const curve = [];
+      for (let j = 0; j <= 720; j++) {
+        const t = (j / 720) * Math.PI * 2;
+        const pt = [16 * Math.pow(Math.sin(t), 3), 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)];
+        pt.push(j ? curve[j - 1][2] + Math.hypot(pt[0] - curve[j - 1][0], pt[1] - curve[j - 1][1]) : 0);
+        curve.push(pt);
+      }
+      const slots = [];
+      let at = 0;
+      for (let i = 0; i <= n / 2; i++) {
+        const want = (i / n) * curve[720][2];
+        while (at < 720 && curve[at][2] < want) at++;
+        const a = curve[Math.max(0, at - 4)];
+        const b = curve[Math.min(720, at + 4)];
+        slots.push({ x: curve[at][0], y: curve[at][1], level: Math.abs(b[0] - a[0]) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) });
+      }
+      for (let i = slots.length; i < n; i++) slots.push({ ...slots[n - i], x: -slots[n - i].x });
+      return slots;
+    }
+    // which photo goes where: the widest in the dip at the top (it doesn't hang over the title); the rest in pairs of
+    // the same shape at mirrored places, so the two sides match; never two wide ones side by side (the outline goes
+    // flat and crooked there), and the tallest down the sides, where the curve runs steep
+    function heartOrder(photos, slots) {
+      const n = slots.length;
+      const isWide = (src) => ar(src) >= 1.15;
+      const rest = photos.slice().sort((a, b) => ar(b) - ar(a));
+      const order = new Array(n);
+      order[0] = rest.shift();
+      if (n % 2 === 0) order[n / 2] = rest.splice(rest.length >> 1, 1)[0]; // right at the tip, alone: a middle shape
+      const pairs = [];
+      for (let j = 0; j + 1 < rest.length; j += 2) pairs.push([rest[j], rest[j + 1]]);
+      const m = pairs.length; // places 1 (next to the dip) … m (next to the tip), each with its mirror n - i
+      const wideN = pairs.filter((p) => isWide(p[0]) || isWide(p[1])).length;
+      // where a wide pair may go: not next to a wide photo in the dip or at the tip, nor across the tip from each other
+      const ok = [];
+      for (let i = 1; i <= m; i++) {
+        if (i === 1 && isWide(order[0])) continue;
+        if (i === m && (n % 2 === 1 || isWide(order[n / 2]))) continue;
+        ok.push(i);
+      }
+      // of those, the most level places, never two next to each other
+      let best = null;
+      const choose = (from, chosen, score) => {
+        if (chosen.length === wideN) {
+          if (!best || score > best.score) best = { chosen: chosen.slice(), score };
+          return;
+        }
+        for (let k = from; k < ok.length; k++) {
+          if (chosen.length && ok[k] - chosen[chosen.length - 1] < 2) continue;
+          chosen.push(ok[k]);
+          choose(k + 1, chosen, score + slots[ok[k]].level);
+          chosen.pop();
+        }
+      };
+      choose(0, [], 0);
+      const byLevel = (a, b) => slots[b].level - slots[a].level;
+      const wide = (best ? best.chosen : []).sort(byLevel); // (if they can't all be kept apart, the extra ones go below)
+      const others = [];
+      for (let i = 1; i <= m; i++) if (!wide.includes(i)) others.push(i);
+      wide.concat(others.sort(byLevel)).forEach((i, k) => { order[i] = pairs[k][0]; order[n - i] = pairs[k][1]; });
+      return order;
+    }
+    const TILT = [0, 3, -4, 5, -2, 4, -5, 2, -3, 5, -4, 3, -2, 4, -3, 2];
+
     function finaleHtml(it) {
-      // enough small photos around the curve for the heart to read as a heart (they repeat when the year has fewer)
-      const uniq = [...new Set(items.flatMap(photosOf))];
-      const all = Array.from({ length: Math.max(24, Math.min(uniq.length, 30)) }, (_, i) => uniq[i % uniq.length]);
+      const uniq = ourPhotos();
+      // enough small photos around the curve for the heart to read as a heart: each one once when there are
+      // nearly enough (a repeat would stand out), or else they repeat
+      const n = uniq.length >= 18 ? Math.min(uniq.length, 30) : 24;
+      const slots = heartSlots(n);
+      const order = heartOrder(Array.from({ length: n }, (_, i) => uniq[i % uniq.length]), slots);
+      const hp = (src, i) => {
+        const s = slots[i];
+        const k = Math.min(i, n - i); // the two sides mirror each other: the tilt, which one is on top, when it arrives
+        const rot = i === n / 2 ? 0 : (i < n / 2 ? 1 : -1) * TILT[k % TILT.length];
+        const style = `--i:${k};--x:${(((s.x + 16) / 32) * 100).toFixed(2)}%;--y:${(((12 - s.y) / 29) * 100).toFixed(2)}%;--rot:${rot}deg;--ar:${ar(src).toFixed(4)};--f:${Math.sqrt(ar(src)).toFixed(3)};z-index:${k + 1}`;
+        return `<span class="hp" data-path="${esc(src)}" style="${style}" aria-hidden="true"><img src="${esc(real(src))}" alt=""></span>`;
+      };
       return `
           <div class="st-heart"><div class="st-heart-box">
-            ${all.map((src, i) => `<span class="hp" data-path="${esc(src)}" style="--i:${i};--ar:${ar(src).toFixed(4)}" aria-hidden="true"><img src="${esc(real(src))}" alt=""></span>`).join("")}
+            ${order.map(hp).join("")}
             <div class="st-heart-title">
-              ${it.date ? `<div class="st-date">${esc(it.date)}</div>` : ""}
-              ${it.title ? `<h3 class="st-title">${esc(it.title)}</h3>` : ""}
+              ${it.title ? `<h3 class="st-title">${esc(it.title)}</h3>` : it.date ? `<div class="st-date">${esc(it.date)}</div>` : ""}
             </div>
           </div></div>
           ${it.text ? `<div class="st-text">${paras(it.text)}</div>` : ""}
@@ -1307,13 +1399,14 @@
     function slideHtml(k) {
       if (k < 0) {
         const cover = coverPhotos();
+        const many = ourPhotos().length >= COLLAGE.length; // enough for a collage that keeps changing
         return `
           <div class="st-head">
             <div class="kicker">${esc($("#hero-kicker").textContent)}</div>
             <h2 class="page-title">השנה שלנו</h2>
             <p class="st-sub">הרגעים שעשו לנו את השנה</p>
           </div>
-          ${cover.length ? `<div class="st-photos st-fan">${cover.map((src, i) => photo(src, "", i, true)).join("")}</div>` : ""}
+          ${many ? '<div class="st-photos st-collage" aria-hidden="true"></div>' : cover.length ? `<div class="st-photos st-fan">${cover.map((src, i) => photo(src, "", i, true)).join("")}</div>` : ""}
           <button type="button" class="btn btn-primary btn-lg st-start" data-st="next">להתחיל ♥</button>`;
       }
       const it = items[k];
@@ -1343,6 +1436,7 @@
     }
 
     function show(k) {
+      clearInterval(popTimer);
       const stage = $("#st-stage");
       $$(".st-slide", stage).forEach((old) => {
         if (old.classList.contains("out")) return;
@@ -1352,28 +1446,12 @@
       const it = items[k];
       const el = document.createElement("article");
       el.className = `st-slide in${k < 0 ? " st-cover" : ""}${isFinale(k) ? " finale" : k >= 0 && !photosOf(it).length ? " nophoto" : ""}`;
+      // a long moment without photos gets smaller, tighter text, so all of it fits on a phone
+      if (el.classList.contains("nophoto") && (Array.isArray(it.text) ? it.text.join(" ") : String(it.text || "")).length > 240) el.classList.add("long");
       el.innerHTML = slideHtml(k);
       stage.appendChild(el);
-      // the heart: the photos sit at equal steps along the curve x = 16 sin³t, y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t
-      // (equal steps of length, not of t, or they bunch up at the dip and the tip and leave gaps on the sides)
-      const hps = $$(".hp", el);
-      const curve = [];
-      for (let j = 0; j <= 720; j++) {
-        const t = (j / 720) * Math.PI * 2;
-        const pt = [16 * Math.pow(Math.sin(t), 3), 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)];
-        pt.push(j ? curve[j - 1][2] + Math.hypot(pt[0] - curve[j - 1][0], pt[1] - curve[j - 1][1]) : 0);
-        curve.push(pt);
-      }
-      let at = 0;
-      hps.forEach((h, i) => {
-        const want = (i / hps.length) * curve[720][2];
-        while (at < 720 && curve[at][2] < want) at++;
-        const [x, y] = curve[at];
-        h.style.setProperty("--x", `${(((x + 16) / 32) * 100).toFixed(2)}%`);
-        h.style.setProperty("--y", `${(((12 - y) / 29) * 100).toFixed(2)}%`);
-        h.style.setProperty("--rot", `${((i * 37) % 17) - 8}deg`);
-      });
-      if (hps.length) setTimeout(() => { const box = $(".st-heart-box", el); if (box && box.isConnected) box.classList.add("beat"); }, reduceMotion ? 0 : 2300);
+      // the heart beats once it has gathered
+      if ($(".hp", el)) setTimeout(() => { const box = $(".st-heart-box", el); if (box && box.isConnected) box.classList.add("beat"); }, reduceMotion ? 0 : 2300);
       const fan = $(".st-fan", el); // the cover: one photo in front, one to each side
       const s = fan ? Math.round(Math.min(140, fan.clientWidth * 0.28)) : 0;
       const table = fan ? [[0, -6, 1], [-s, 20, -11], [s, 26, 10]] : PILE;
@@ -1388,7 +1466,105 @@
       hint.classList.toggle("gone", k !== 0);
       setBg(k);
       pile(el);
+      collage(el);
+      pops(isFinale(k));
       if (k >= 0 && k === items.length - 1) setTimeout(() => burstFrom($(".st-title", el) || el, 34), reduceMotion ? 0 : 650);
+    }
+
+    // the cover: a collage that keeps changing; every so often one photo pops out and another pops in
+    // a place is (x %, y %, rotation, width cqw, height cqh, layer); each frame keeps its photo's shape inside that box
+    const COLLAGE = [[50, 50, -3, 54, 56, 6], [23, 21, -9, 40, 38, 3], [78, 19, 7, 40, 38, 2], [21, 80, 8, 40, 38, 4], [79, 81, -6, 40, 38, 5]];
+    let popTimer = 0;
+    const cpEl = (src, slot, i, swap) => {
+      const [x, y, r, w, h, z] = COLLAGE[slot];
+      const el = document.createElement("span");
+      el.className = `cp${swap ? " swap" : ""}`;
+      el.dataset.slot = String(slot);
+      el.dataset.path = src;
+      el.style.cssText = `--x:${x}%;--y:${y}%;--rot:${swap ? r + Math.round(Math.random() * 8 - 4) : r}deg;--w:${w}cqw;--h:${h}cqh;--z:${z};--ar:${ar(src).toFixed(4)};--pi:${i}`;
+      el.innerHTML = `<img src="${esc(real(src))}" alt="">`;
+      return el;
+    };
+    function collage(el) {
+      const box = $(".st-collage", el);
+      if (!box) return;
+      const pool = shuffle(ourPhotos());
+      const n = Math.min(COLLAGE.length, pool.length);
+      for (let i = 0; i < n; i++) box.appendChild(cpEl(pool[i], i, i));
+      if (reduceMotion || pool.length <= n) return;
+      let queue = pool.slice(n); // the rest wait their turn
+      let order = [];
+      let last = -1;
+      popTimer = setInterval(() => {
+        if (document.body.dataset.screen !== "year" || !box.isConnected) { clearInterval(popTimer); return; }
+        if (!$("#lightbox").hidden || document.hidden) return;
+        if (!order.length) { // every place in turn, in a new order each round (never the same one twice in a row)
+          order = shuffle(Array.from({ length: n }, (_, i) => i));
+          if (order[0] === last) order.push(order.shift());
+        }
+        const slot = order.shift();
+        last = slot;
+        const shown = $$(".cp:not(.gone)", box).map((c) => c.dataset.path);
+        if (!queue.length) queue = shuffle(pool.filter((src) => !shown.includes(src)));
+        const old = $(`.cp[data-slot="${slot}"]:not(.gone)`, box);
+        if (old) { old.classList.add("gone"); setTimeout(() => old.remove(), 700); }
+        box.appendChild(cpEl(queue.shift(), slot, 0, true));
+      }, 1600);
+    }
+
+    // the last moment: more of our photos pop up in the background, here and there, and fade away
+    // a place is (x %, y %) of the screen, around the heart; one that would cover the title, the words or the buttons
+    // on this screen is skipped (behind the heart's own photos is fine)
+    const POPS = [[20, 15], [52, 11], [83, 17], [9, 38], [91, 36], [11, 60], [89, 58], [24, 72], [76, 74], [50, 70]];
+    function pops(on) {
+      const layer = $("#st-pops");
+      if (!layer) return;
+      layer.classList.toggle("off", !on);
+      if (!on) { setTimeout(() => { if (layer.classList.contains("off")) layer.innerHTML = ""; }, 600); return; }
+      layer.innerHTML = "";
+      const pool = ourPhotos();
+      if (reduceMotion || pool.length < 2) return;
+      let queue = [];
+      const start = Date.now() + 1600; // once the heart has gathered
+      const spawn = () => {
+        const live = $$(".bp", layer);
+        const busy = live.map((b) => Number(b.dataset.slot));
+        const shown = live.map((b) => b.dataset.path);
+        if (!queue.length) queue = shuffle(pool.filter((src) => !shown.includes(src)));
+        const src = queue[0];
+        if (!src) return;
+        // the photo's frame here (the same sizes as .bp in the css), and what it must stay clear of
+        const W = layer.clientWidth;
+        const H = layer.clientHeight;
+        const a = ar(src);
+        const w = Math.min(0.3 * W, 200, (0.22 * H - 18) * a + 8);
+        const h = (w - 8) / a + 18;
+        const keep = [".st-heart-title", ".st-text", ".st-end"].map((s) => $(`.st-slide.finale:not(.out) ${s}`)).filter(Boolean).map((n) => n.getBoundingClientRect());
+        const clear = (i) => {
+          const cx = (POPS[i][0] / 100) * W;
+          const cy = (POPS[i][1] / 100) * H;
+          return keep.every((r) => cx + w / 2 + 10 < r.left || cx - w / 2 - 10 > r.right || cy + h / 2 + 10 < r.top || cy - h / 2 - 10 > r.bottom);
+        };
+        const free = POPS.map((_, i) => i).filter((i) => !busy.includes(i) && clear(i));
+        if (!free.length) return;
+        queue.shift();
+        const slot = pick(free);
+        const [x, y] = POPS[slot];
+        const b = document.createElement("span");
+        b.className = "bp";
+        b.dataset.slot = String(slot);
+        b.dataset.path = src;
+        b.style.cssText = `--x:${(x + Math.random() * 6 - 3).toFixed(1)}%;--y:${(y + Math.random() * 4 - 2).toFixed(1)}%;--rot:${Math.round(Math.random() * 22 - 11)}deg;--ar:${ar(src).toFixed(4)}`;
+        b.innerHTML = `<img src="${esc(real(src))}" alt="">`;
+        b.addEventListener("animationend", (e) => { if (e.target === b) b.remove(); });
+        layer.appendChild(b);
+      };
+      popTimer = setInterval(() => {
+        if (document.body.dataset.screen !== "year") { clearInterval(popTimer); layer.innerHTML = ""; return; }
+        if (!$("#lightbox").hidden || document.hidden || Date.now() < start) return;
+        spawn();
+        if ($$(".bp", layer).length < 2) spawn(); // the first two together
+      }, 1200);
     }
 
     // several photos make a pile: every few seconds the top one slides out and goes to the back
@@ -2065,6 +2241,8 @@
       SITE.letter = content.letter || null;
       window.TIMELINE = content.timeline || [];
       window.YEAR_COVER = content.cover || [];
+      window.YEAR_HEART_SKIP = content.heartSkip || [];
+      window.YEAR_COLLAGE = content.collage || [];
       Vault.photos(); // decrypt the photos in the background; the story waits for them if needed
     }
     document.body.classList.remove("locked");

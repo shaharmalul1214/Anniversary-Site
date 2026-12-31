@@ -25,7 +25,7 @@ The public text is in `js/data.js` (the private parts are in `private/`, see bel
 
 The letter and "השנה שלנו" with its photos are not in the public files. Their source is in `private/`, which git ignores:
 
-- `private/personal.json`: `letter` (greeting, body, signature; in the body "---" starts a new page, "> " a big quote, "- " a list line, `**bold**` and `*highlight*`), `timeline` (`{ date, title, text, photos: ["photos/…jpg"] }` in date order; a last moment without photos becomes the heart of photos), `cover` (up to three photos for the story's cover), `riddles` and `voices`.
+- `private/personal.json`: `letter` (greeting, body, signature; in the body "---" starts a new page, "> " a big quote, "- " a list line, `**bold**` and `*highlight*`), `timeline` (`{ date, title, text, photos: ["photos/…jpg"] }` in date order; a last moment without photos becomes the heart of photos), `cover` (up to three photos for the story's cover), `heartSkip` (photos to leave out of the heart of photos at the end, such as screenshots), `collage` (more photos of the two of us: the story's cover collage, the heart and the photos that pop up behind it), `riddles` and `voices`.
 - `private/photos/`: the year's photos (about 1600px on the long side is plenty; they are never cropped).
 - `private/voice/` (optional): `who.m4a` says "מי זאת?" on the call screen, `welcome.m4a` plays when the site opens. They play through a phone-line filter.
 
