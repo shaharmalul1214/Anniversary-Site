@@ -1214,6 +1214,7 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 .lock-intro-line span { display: block; animation: fadeUp .9s ease both; }
 .lock-intro-line span:first-child { animation-delay: 1.2s; }
 .lock-intro-line span:last-child { margin-top: 4px; color: #fff; font-weight: 700; animation-delay: 2.3s; }
+.lock-intro-go { margin-top: 30px; animation: fadeUp .8s 3.3s ease both; }
 .lock-intro.out { animation: lockIntroOut .5s ease forwards; }
 @keyframes lockIntroOut { to { opacity: 0; transform: translateY(-16px); } }
 

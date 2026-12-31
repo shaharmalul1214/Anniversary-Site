@@ -1980,23 +1980,21 @@
       try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
     }
 
-    // the opening line alone on the screen, then the riddles come in (a tap moves on sooner)
+    // the opening line alone on the screen; "תן לי להוכיח" brings in the riddles
     function intro() {
       const box = $("#lock-intro");
       const dial = $("#lock-dial");
       box.hidden = false;
       dial.hidden = true;
       let gone = false;
-      let timer = 0;
-      const go = () => {
+      $("#lock-intro-go").addEventListener("click", () => {
         if (gone) return;
         gone = true;
-        clearTimeout(timer);
+        wakeAudio();
+        Sound.soft();
         box.classList.add("out");
         setTimeout(() => { box.hidden = true; dial.hidden = false; }, reduceMotion ? 0 : 500);
-      };
-      timer = setTimeout(go, reduceMotion ? 3500 : 5400);
-      box.addEventListener("click", () => { wakeAudio(); go(); });
+      });
     }
 
     // the way out if we get stuck: five quick taps on the title (or on the heart during the call) open the site.
