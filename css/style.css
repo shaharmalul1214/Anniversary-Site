@@ -1241,9 +1241,9 @@ body.intro .home-tiles { animation-delay: 2.4s; }
   transform: translate(-50%, -50%) rotate(var(--rot));
 }
 .cp img { display: block; width: 100%; height: auto; border-radius: 2px; -webkit-user-drag: none; pointer-events: none; }
-.st-slide.in .cp { animation: cpIn .65s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.15s + var(--pi) * .1s); }
-.st-slide.in .cp img { animation: cpDevelop 1.1s ease backwards; animation-delay: calc(.25s + var(--pi) * .1s); }
-.st-slide.in .cp.gone { animation: cpOut .5s ease forwards; }
+.st-slide.in .cp { animation: cpIn .72s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(.18s + var(--pi) * .12s); }
+.st-slide.in .cp img { animation: cpDevelop 1.3s ease backwards; animation-delay: calc(.3s + var(--pi) * .12s); }
+.st-slide.in .cp.gone { animation: cpOut .56s ease forwards; }
 @keyframes cpIn { from { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--rot) - 14deg)) scale(.4); } }
 @keyframes cpOut { to { opacity: 0; transform: translate(-50%, calc(-50% - 16px)) rotate(calc(var(--rot) + 8deg)) scale(.8); } }
 @keyframes cpDevelop { from { opacity: 0; filter: sepia(.9) brightness(1.6) contrast(.6); } 35% { opacity: 1; } }

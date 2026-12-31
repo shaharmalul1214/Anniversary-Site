@@ -1507,9 +1507,9 @@
         const shown = $$(".cp:not(.gone)", box).map((c) => c.dataset.path);
         if (!queue.length) queue = shuffle(pool.filter((src) => !shown.includes(src)));
         const old = $(`.cp[data-slot="${slot}"]:not(.gone)`, box);
-        if (old) { old.classList.add("gone"); setTimeout(() => old.remove(), 550); }
+        if (old) { old.classList.add("gone"); setTimeout(() => old.remove(), 600); }
         box.appendChild(cpEl(queue.shift(), slot, 0, true));
-      }, 1100);
+      }, 1400);
     }
 
     // the last moment: more of our photos pop up in the background, here and there, and fade away
