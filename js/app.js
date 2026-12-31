@@ -1507,9 +1507,9 @@
         const shown = $$(".cp:not(.gone)", box).map((c) => c.dataset.path);
         if (!queue.length) queue = shuffle(pool.filter((src) => !shown.includes(src)));
         const old = $(`.cp[data-slot="${slot}"]:not(.gone)`, box);
-        if (old) { old.classList.add("gone"); setTimeout(() => old.remove(), 700); }
+        if (old) { old.classList.add("gone"); setTimeout(() => old.remove(), 550); }
         box.appendChild(cpEl(queue.shift(), slot, 0, true));
-      }, 1600);
+      }, 1100);
     }
 
     // the last moment: more of our photos pop up in the background, here and there, and fade away
@@ -1564,7 +1564,7 @@
         if (!$("#lightbox").hidden || document.hidden || Date.now() < start) return;
         spawn();
         if ($$(".bp", layer).length < 2) spawn(); // the first two together
-      }, 1200);
+      }, 850);
     }
 
     // several photos make a pile: every few seconds the top one slides out and goes to the back
