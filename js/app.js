@@ -75,18 +75,18 @@
       o.start(t);
       o.stop(t + dur + 0.05);
     };
-    // a digital beep, like a kitchen timer's: a square wave, flat, with clean edges
-    const beep = (freq, at, dur, vol) => {
+    // a flat tone with clean edges: by default a digital beep, like a kitchen timer's (a square wave)
+    const beep = (freq, at, dur, vol, type = "square", cut = 4200) => {
       const c = ac();
       if (!c) return;
       const o = c.createOscillator();
       const lp = c.createBiquadFilter();
       const g = c.createGain();
       const t = c.currentTime + at;
-      o.type = "square";
+      o.type = type;
       o.frequency.value = freq;
       lp.type = "lowpass";
-      lp.frequency.value = 4200;
+      lp.frequency.value = cut;
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(vol, t + 0.004);
       g.gain.setValueAtTime(vol, t + dur - 0.012);
@@ -115,7 +115,9 @@
         const col = { 1: 1209, 4: 1209, 7: 1209, 2: 1336, 5: 1336, 8: 1336, 0: 1336, 3: 1477, 6: 1477, 9: 1477 };
         play(() => { tone(row[d], 0, 0.16, "sine", 0.045); tone(col[d], 0, 0.16, "sine", 0.045); });
       },
-      ring(times) { play(() => { for (let i = 0; i < times; i++) { tone(400, i * 1.5, 0.95, "sine", 0.035); tone(450, i * 1.5, 0.95, "sine", 0.035); } }); },
+      // the ringback of an outgoing call, as in Israel: a long steady "טוּוּוּ" every 3 seconds (425 Hz; a triangle wave,
+      // so a phone's small speaker plays it too)
+      ring(times) { play(() => { for (let i = 0; i < times; i++) beep(425, 0.4 + i * 3, 1.05, 0.14, "triangle", 1800); }); },
       sit() { play(() => [950, 1400, 1800].forEach((f, i) => tone(f, i * 0.33, 0.3, "sine", 0.035))); },
       answer() { play(() => [659.25, 987.77, 1318.5].forEach((f, i) => tone(f, i * 0.11, 0.7, "sine", 0.06))); },
       page() {
@@ -1995,7 +1997,7 @@
       Sound.ring(2);
       const t0 = Date.now();
       try { content = await Vault.unlock(code()); } catch (e) { content = null; }
-      await wait(Math.max(0, 2700 - (Date.now() - t0))); // let it ring a little
+      await wait(Math.max(0, 4900 - (Date.now() - t0))); // two rings, then she answers
       if (!content) {
         scr.classList.add("fail");
         $("#call-state").textContent = "המספר שחייגת אינו מחובר";
