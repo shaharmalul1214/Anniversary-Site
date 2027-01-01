@@ -1259,17 +1259,54 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 @keyframes sheetPrev { from { transform: perspective(1700px) rotate(-.6deg) rotateY(0deg); } to { transform: perspective(1700px) rotate(-.6deg) rotateY(-96deg); opacity: .35; } }
 @keyframes sheetShade { to { opacity: 1; } }
 
-/* the lock's opening line, alone, before the riddles */
+/* the lock's opening line, alone, before the riddles: dressed as a security alert */
 .lock-intro { width: min(100%, 360px); cursor: default; }
-.lock-intro-heart { width: 78px; height: 73px; margin: 0 auto 20px; color: var(--rose); filter: drop-shadow(0 0 24px rgba(255, 92, 138, .85)); animation: introHeart 1s cubic-bezier(.2, .9, .3, 1.3) both, beat 1.7s 1s ease-in-out infinite; }
-.lock-intro-heart svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.sec-alert {
+  position: relative; overflow: hidden;
+  padding: 26px 16px 24px;
+  border: 1px solid rgba(255, 77, 109, .55); border-radius: 22px;
+  background: linear-gradient(180deg, rgba(70, 9, 32, .8), rgba(30, 4, 17, .85));
+  box-shadow: 0 0 0 4px rgba(255, 59, 92, .08), 0 0 46px rgba(255, 59, 92, .25), 0 22px 60px rgba(0, 0, 0, .45);
+  animation: secIn .6s cubic-bezier(.2, .9, .3, 1.2) both, secShake .5s .7s ease;
+}
+/* security tape along the top, and a scan line that sweeps down over the alert */
+.sec-alert::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: repeating-linear-gradient(-45deg, #ff3b5c 0 9px, #5e0c23 9px 18px); }
+.sec-alert::after { content: ""; position: absolute; left: 0; right: 0; top: -80px; height: 80px; background: linear-gradient(180deg, rgba(255, 80, 112, 0), rgba(255, 80, 112, .09) 80%, rgba(255, 140, 165, .3)); pointer-events: none; animation: secScan 3.4s 1.2s linear infinite; }
+.sec-head { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 auto 16px; padding: 5px 14px 5px 12px; border: 1px solid rgba(255, 59, 92, .5); border-radius: 999px; background: rgba(255, 59, 92, .15); color: #ff8fa8; font-size: .92rem; font-weight: 800; letter-spacing: .03em; }
+.sec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 10px #ff3b5c; animation: secBlink 1s ease-in-out infinite; }
+.sec-shield { position: relative; width: 70px; height: 82px; margin: 0 auto 14px; animation: introHeart .9s .15s cubic-bezier(.2, .9, .3, 1.3) both; }
+.sec-shield svg { position: relative; display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 16px rgba(255, 59, 92, .75)); }
+.sec-ping { position: absolute; left: 50%; top: 47%; width: 70px; height: 70px; margin: -35px 0 0 -35px; border: 2px solid rgba(255, 59, 92, .75); border-radius: 50%; opacity: 0; animation: secPing 2.4s 1s ease-out infinite; }
+.sec-ping + .sec-ping { animation-delay: 2.2s; }
+@keyframes secIn { from { opacity: 0; transform: scale(.92); } }
+@keyframes secShake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes secScan { to { top: 100%; } }
+@keyframes secBlink { 50% { opacity: .25; } }
+@keyframes secPing { from { opacity: .85; transform: scale(.75); } to { opacity: 0; transform: scale(2.1); } }
 @keyframes introHeart { from { opacity: 0; transform: scale(.3); } }
-.lock-intro .lock-title { font-size: clamp(2.7rem, 12.5vw, 3.4rem); animation: fadeUp .9s .35s ease both; }
-.lock-intro-line { margin: 22px 0 0; color: var(--blush); font-size: clamp(1.22rem, 5.6vw, 1.45rem); line-height: 1.55; }
+.lock-intro .lock-title { font-size: clamp(2.5rem, 11.5vw, 3.2rem); animation: fadeUp .9s .35s ease both; }
+.lock-intro-line { margin: 16px 0 0; color: var(--blush); font-size: clamp(1.15rem, 5.3vw, 1.4rem); line-height: 1.55; }
 .lock-intro-line span { display: block; animation: fadeUp .9s ease both; }
 .lock-intro-line span:first-child { animation-delay: 1.2s; }
 .lock-intro-line span:last-child { margin-top: 4px; color: #fff; font-weight: 700; animation-delay: 2.3s; }
-.lock-intro-go { margin-top: 30px; animation: fadeUp .8s 3.3s ease both; }
+.lock-intro-go { margin-top: 24px; animation: fadeUp .8s 3.3s ease both; }
+/* before it: a knock (a tap is needed before a page may make any sound); it sets off the alarm */
+.sec-knock { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 0 auto; padding: 18px 26px; border: 0; background: none; color: var(--blush); font: inherit; cursor: pointer; animation: fadeUp .9s ease both; -webkit-tap-highlight-color: transparent; }
+.sec-knock-icon { width: 92px; height: 107px; filter: drop-shadow(0 0 22px rgba(255, 59, 92, .7)); animation: beat 1.7s ease-in-out infinite; }
+.sec-knock-icon svg { display: block; width: 100%; height: 100%; }
+.sec-knock-text { padding: 10px 22px; border: 1px solid rgba(255, 200, 216, .35); border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 1.2rem; font-weight: 700; animation: stPulse 2.2s ease-in-out infinite; }
+.sec-knock.out { animation: lockIntroOut .3s ease forwards; }
+/* the alarm: the screen's edges flash red with each blast */
+.lock.alarm::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(130% 90% at 50% 50%, rgba(255, 30, 60, 0) 35%, rgba(255, 30, 60, .42)); opacity: 0; animation: alarmFlash 1.8s ease-out 3; }
+@keyframes alarmFlash { 6% { opacity: 1; } 68% { opacity: .75; } 100% { opacity: 0; } }
+@container lock (max-height: 600px) {
+  .sec-alert { padding: 20px 16px 18px; }
+  .sec-head { margin-bottom: 10px; }
+  .sec-shield { width: 54px; height: 63px; margin-bottom: 8px; }
+  .sec-ping { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+  .lock-intro-line { margin-top: 10px; }
+  .lock-intro-go { margin-top: 16px; }
+}
 .lock-intro.out { animation: lockIntroOut .5s ease forwards; }
 @keyframes lockIntroOut { to { opacity: 0; transform: translateY(-16px); } }
 
@@ -1298,8 +1335,29 @@ body.intro .home-tiles { animation-delay: 2.4s; }
 /* all open: the pieces line up into a familiar number */
 .lock-final { margin-top: 18px; }
 .final-number { display: flex; align-items: center; justify-content: center; gap: 1px; min-height: 64px; font-size: clamp(2rem, 9vw, 2.5rem); font-weight: 600; font-variant-numeric: tabular-nums; }
-.fd { display: inline-block; transition: transform .8s cubic-bezier(.2, .8, .2, 1), color .25s, text-shadow .25s; }
+/* a place in the number, dashed until its piece lands there */
+.fslot { display: inline-block; margin: 0 1px; border-bottom: 2px dashed rgba(255, 255, 255, .3); transition: border-color .45s ease; }
+.fslot.full { border-bottom-color: transparent; }
+/* a piece of the number: it first stands in for its chip in the tray (same place, same gold look, smaller),
+   then hops along an arc to its place, lands, and turns into a plain digit */
+.fd { position: relative; z-index: 0; display: inline-block; transition: color .35s, text-shadow .25s; }
+.fd[data-i]::before { content: ""; position: absolute; inset: -.18em -.3em; z-index: -1; border-radius: 18px; background: linear-gradient(135deg, #ffe7b0, var(--gold-2)); box-shadow: 0 6px 18px rgba(246, 201, 122, .4); opacity: 0; transition: opacity .35s ease, transform .35s ease; }
+.fd.wait, .fd.fly { color: #4a2a10; }
+.fd.wait::before, .fd.fly::before { opacity: 1; }
+.fd.wait { transform: translate(var(--fx), var(--fy)) scale(.55); animation: fdWiggle .45s .25s ease-in-out 2; }
+.fd.fly { z-index: 2; animation: fdFly .8s cubic-bezier(.35, .1, .25, 1) both; }
+.fd.landed { color: #fff; animation: fdLand .8s ease; }
+.fd.landed::before { opacity: 0; transform: scale(.7); }
+@keyframes fdWiggle { 25% { transform: translate(var(--fx), var(--fy)) scale(.55) rotate(-9deg); } 75% { transform: translate(var(--fx), var(--fy)) scale(.55) rotate(9deg); } }
+@keyframes fdFly {
+  0% { transform: translate(var(--fx), var(--fy)) scale(.55); }
+  50% { transform: translate(calc(var(--fx) * .5), calc(var(--fy) * .5 - 42px)) scale(1.12); }
+  84% { transform: translate(0, 3px) scale(1.02); }
+  100% { transform: none; }
+}
+@keyframes fdLand { from { text-shadow: 0 0 22px rgba(246, 201, 122, 1), 0 0 6px rgba(255, 255, 255, .9); } }
 .fd.lit { color: var(--gold); text-shadow: 0 0 16px rgba(246, 201, 122, .85); }
+.chip.taken { visibility: hidden; }
 .fd.dash { opacity: 0; transition: opacity .5s ease; }
 .fd.dash.on { opacity: 1; }
 .final-line { min-height: 3em; max-width: 26ch; margin: 10px auto 18px; font-size: 1.15rem; line-height: 1.45; }

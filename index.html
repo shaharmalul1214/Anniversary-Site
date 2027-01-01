@@ -37,10 +37,14 @@
   <!-- ============ The lock: riddles open the pieces of a code; then a call ============ -->
   <div class="lock" id="lock" hidden>
     <div class="lock-intro" id="lock-intro" hidden>
-      <div class="lock-intro-heart" aria-hidden="true"><svg viewBox="0 0 32 30"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
-      <h1 class="lock-title">רגע, לפני שנכנסים…</h1>
-      <p class="lock-intro-line"><span>לא כל אחת יכולה להיכנס לכאן.</span><span>רק מי שתוכיח שהיא אהבת חיי ❤️</span></p>
-      <button type="button" class="btn btn-primary btn-lg lock-intro-go" id="lock-intro-go">תן לי להוכיח 💪</button>
+      <button type="button" class="sec-knock" id="sec-knock"><span class="sec-knock-icon" aria-hidden="true"><svg viewBox="0 0 48 56"><defs><linearGradient id="sec-gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f97"/><stop offset="1" stop-color="#a8123b"/></linearGradient></defs><path d="M24 2 44 9v17c0 14-9 23-20 28C13 49 4 40 4 26V9z" fill="url(#sec-gk)" stroke="#ffc2d1" stroke-width="1.2" stroke-linejoin="round"/><path transform="translate(13 16.5) scale(.69)" fill="#fff" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></span><span class="sec-knock-text">לחצי כדי להיכנס 👆</span></button>
+      <div class="sec-alert" id="sec-alert" hidden>
+        <div class="sec-head"><span class="sec-dot" aria-hidden="true"></span>התראת אבטחה</div>
+        <div class="sec-shield" aria-hidden="true"><span class="sec-ping"></span><span class="sec-ping"></span><svg viewBox="0 0 48 56"><defs><linearGradient id="sec-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f97"/><stop offset="1" stop-color="#a8123b"/></linearGradient></defs><path d="M24 2 44 9v17c0 14-9 23-20 28C13 49 4 40 4 26V9z" fill="url(#sec-g)" stroke="#ffc2d1" stroke-width="1.2" stroke-linejoin="round"/><path transform="translate(13 16.5) scale(.69)" fill="#fff" d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>
+        <h1 class="lock-title">רגע, לפני שנכנסים…</h1>
+        <p class="lock-intro-line"><span>לא כל אחת יכולה להיכנס לכאן.</span><span>רק מי שתוכיח שהיא אהבת חיי ❤️</span></p>
+        <button type="button" class="btn btn-primary btn-lg lock-intro-go" id="lock-intro-go">תן לי להוכיח 💪</button>
+      </div>
     </div>
     <div class="lock-dial" id="lock-dial">
       <div class="lock-badge" aria-hidden="true"><svg viewBox="0 0 32 30"><path d="M23.6 0c-3.4 0-6.3 2.7-7.6 5.6C14.7 2.7 11.8 0 8.4 0 3.8 0 0 3.8 0 8.4c0 9.4 9.5 11.9 16 21.2 6.1-9.3 16-12.1 16-21.2C32 3.8 28.2 0 23.6 0z"/></svg></div>

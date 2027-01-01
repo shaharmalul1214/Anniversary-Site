@@ -58,6 +58,7 @@
   /* ---------- sound (tiny synthesized chimes) + a short buzz on phones; both follow the sound button ---------- */
   const Sound = (() => {
     let on = store.get("ann.sound.v2", true); // on unless turned off
+    let alarmBus = null; // the opening alarm, so it can be cut short
     const ac = () => (window.AnnAudio ? window.AnnAudio.ctx() : null); // shared with the music (js/music.js)
     const tone = (freq, at, dur, type, vol) => {
       const c = ac();
@@ -120,6 +121,73 @@
       ring(times) { play(() => { for (let i = 0; i < times; i++) beep(425, 0.4 + i * 3, 1.05, 0.14, "triangle", 1800); }); },
       sit() { play(() => [950, 1400, 1800].forEach((f, i) => tone(f, i * 0.33, 0.3, "sine", 0.035))); },
       answer() { play(() => [659.25, 987.77, 1318.5].forEach((f, i) => tone(f, i * 0.11, 0.7, "sine", 0.06))); },
+      // a security alarm, a horn under a red light: three long blasts over about five seconds, "פאאאםם פאאםם פאאםםם"
+      // (two detuned saw waves roughened like a horn driven hard, through a filter that opens on the "פ" and closes on
+      // the "םם"; each blast rises into its note and droops at the end). hush() cuts it short.
+      breach() {
+        play(() => {
+          const c = ac();
+          if (!c) return;
+          const bus = c.createGain();
+          bus.connect(c.destination);
+          alarmBus = bus;
+          const curve = new Float32Array(1024);
+          for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1; curve[i] = Math.tanh(2.6 * x) / Math.tanh(2.6); }
+          [0, 1.8, 3.6].forEach((at, i) => {
+            const t = c.currentTime + 0.05 + at;
+            const dur = i === 2 ? 1.6 : 1.35;
+            const sh = c.createWaveShaper();
+            sh.curve = curve;
+            const lp = c.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.Q.value = 4;
+            lp.frequency.setValueAtTime(600, t);
+            lp.frequency.exponentialRampToValueAtTime(2600, t + 0.06);
+            lp.frequency.exponentialRampToValueAtTime(1900, t + dur - 0.35);
+            lp.frequency.exponentialRampToValueAtTime(480, t + dur - 0.04);
+            const honk = c.createBiquadFilter();
+            honk.type = "peaking";
+            honk.frequency.value = 1300;
+            honk.Q.value = 1.2;
+            honk.gain.value = 5;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.13, t + 0.025);
+            g.gain.setValueAtTime(0.13, t + dur - 0.35);
+            g.gain.exponentialRampToValueAtTime(0.06, t + dur - 0.12);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            [220, 222.6].forEach((f) => {
+              const o = c.createOscillator();
+              const pre = c.createGain();
+              o.type = "sawtooth";
+              pre.gain.value = 0.6;
+              o.frequency.setValueAtTime(f * 0.94, t);
+              o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+              o.frequency.setValueAtTime(f, t + dur - 0.35);
+              o.frequency.exponentialRampToValueAtTime(f * 0.84, t + dur);
+              o.connect(pre);
+              pre.connect(sh);
+              o.start(t);
+              o.stop(t + dur + 0.05);
+            });
+            sh.connect(lp);
+            lp.connect(honk);
+            honk.connect(g);
+            g.connect(bus);
+          });
+        });
+      },
+      hush() {
+        const c = ac();
+        const bus = alarmBus;
+        alarmBus = null;
+        if (!c || !bus) return;
+        try {
+          bus.gain.setTargetAtTime(0, c.currentTime, 0.04);
+          setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } }, 500);
+        } catch (e) { /* audio unavailable */ }
+      },
+      place(k) { play(() => tone([523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98][k % 9], 0, 0.22, "sine", 0.06)); }, // a piece of the number lands: each one a note higher
       page() {
         play(() => {
           const c = ac();
@@ -1952,25 +2020,38 @@
       let count = 0;
       const parts = [];
       riddles.forEach((_, i) => {
-        parts.push(`<span class="fd" data-i="${i}">${esc(solved[i])}</span>`);
+        parts.push(`<span class="fslot"><span class="fd" data-i="${i}">${esc(solved[i])}</span></span>`);
         count += String(solved[i]).length;
         if (count === 3 && /^0\d{9}$/.test(code())) parts.push('<span class="fd dash">-</span>');
       });
       num.innerHTML = parts.join("");
-      // each piece flies from where it waited in the tray to its place in the code
-      $$(".fd[data-i]", num).forEach((el, k) => {
-        const from = $(`#lock-tray .chip[data-i="${el.dataset.i}"]`);
-        if (!from || reduceMotion) return;
-        const a = from.getBoundingClientRect();
-        const b = el.getBoundingClientRect();
-        el.style.transition = "none";
-        el.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
-        void el.offsetWidth;
-        el.style.transition = "";
-        setTimeout(() => { el.style.transform = ""; }, 80 + k * 90);
-      });
+      // the tray holds the pieces in the order they were found: each one is taken from there and set in its place in
+      // the number, one after the other in the number's order, so the sorting can be followed
+      const pieces = $$(".fd[data-i]", num);
+      if (reduceMotion) {
+        $$(".fslot", num).forEach((s) => s.classList.add("full"));
+      } else {
+        pieces.forEach((el) => {
+          const from = $(`#lock-tray .chip[data-i="${el.dataset.i}"]`);
+          if (!from) return;
+          const a = from.getBoundingClientRect();
+          const b = el.getBoundingClientRect();
+          el.style.setProperty("--fx", `${(a.left + a.width / 2 - b.left - b.width / 2).toFixed(1)}px`);
+          el.style.setProperty("--fy", `${(a.top + a.height / 2 - b.top - b.height / 2).toFixed(1)}px`);
+          el.classList.add("wait"); // standing in for its chip, right where the chip is
+        });
+        $$("#lock-tray .chip").forEach((c) => c.classList.add("taken"));
+        await wait(1000);
+        for (const [k, el] of pieces.entries()) {
+          el.classList.remove("wait");
+          el.classList.add("fly");
+          setTimeout(() => { el.classList.add("landed"); el.parentNode.classList.add("full"); Sound.place(k); }, 800);
+          await wait(420);
+        }
+        await wait(800);
+      }
       $("#lock-tray").classList.add("gone");
-      await wait(reduceMotion ? 200 : 1700);
+      await wait(reduceMotion ? 200 : 300);
       $$(".fd.dash", num).forEach((d) => d.classList.add("on"));
       $("#final-line").textContent = "רגע… המספר הזה נראה לך מוכר? 🤔";
       await wait(1400);
@@ -2158,17 +2239,40 @@
       try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ }
     }
 
-    // the opening line alone on the screen; "תן לי להוכיח" brings in the riddles
+    // the opening: first a knock ("לחצי כדי להיכנס"); her tap sets off a security alarm and brings in the alert with
+    // the opening line (a page may only make a sound after a tap); "תן לי להוכיח" brings in the riddles
     function intro() {
       const box = $("#lock-intro");
       const dial = $("#lock-dial");
       box.hidden = false;
       dial.hidden = true;
+      const knock = $("#sec-knock");
+      let knocked = false;
+      let alarmTimer = 0;
+      knock.addEventListener("click", () => {
+        if (knocked) return;
+        knocked = true;
+        wakeAudio();
+        if (window.AnnMusic && window.AnnMusic.prime) window.AnnMusic.prime(); // iPhone: sound even on silent, while the tap still counts
+        Sound.breach();
+        Sound.buzz([1350, 450, 1350, 450, 1600]);
+        const lock = $("#lock");
+        lock.classList.remove("alarm");
+        void lock.offsetWidth;
+        lock.classList.add("alarm");
+        alarmTimer = setTimeout(() => lock.classList.remove("alarm"), 5600);
+        knock.classList.add("out");
+        setTimeout(() => { knock.hidden = true; $("#sec-alert").hidden = false; }, reduceMotion ? 0 : 280);
+      });
       let gone = false;
       $("#lock-intro-go").addEventListener("click", () => {
         if (gone) return;
         gone = true;
         wakeAudio();
+        Sound.hush(); // she's here to prove it: the alarm stops
+        Sound.buzz(0);
+        clearTimeout(alarmTimer);
+        $("#lock").classList.remove("alarm");
         Sound.soft();
         box.classList.add("out");
         setTimeout(() => { box.hidden = true; dial.hidden = false; }, reduceMotion ? 0 : 500);
